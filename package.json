@@ -16,6 +16,7 @@
 		"typecheck": "tsc -b"
 	},
 	"dependencies": {
+		"@react-three/fiber": "^9.8.2",
 		"emailjs-com": "^3.2.0",
 		"gsap": "^3.15.0",
 		"i18next": "^26.4.2",
@@ -25,7 +26,8 @@
 		"react-router-dom": "^7.18.4",
 		"react-spinners": "^0.17.1",
 		"styled-components": "^6.5.3",
-		"sweetalert2": "^11.4.4"
+		"sweetalert2": "^11.4.4",
+		"three": "0.187.0"
 	},
 	"devDependencies": {
 		"@biomejs/biome": "2.5.14",

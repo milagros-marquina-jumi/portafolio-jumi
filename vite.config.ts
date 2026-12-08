@@ -15,5 +15,12 @@ export default defineConfig({
   base: "/portafolio-jumi/",
   build: {
     chunkSizeWarningLimit: 1000,
+    rolldownOptions: {
+      output: {
+        codeSplitting: {
+          groups: [{ name: "motor-3d", test: /node_modules[\\/](three|@react-three)[\\/]/ }],
+        },
+      },
+    },
   },
 });

@@ -111,6 +111,16 @@
           }
         }
       }
+    },
+    {
+      "includes": ["src/utils/logger.js"],
+      "linter": {
+        "rules": {
+          "suspicious": {
+            "noConsole": "off"
+          }
+        }
+      }
     }
   ]
 }

@@ -1,11 +1,18 @@
+import { lazy, Suspense, useState } from "react";
 import { Link } from "react-router-dom";
 import DevJumi from "/assets/img/milagrosmarquina.webp";
 import DevRocket from "/assets/img/rocket.webp";
 import "./home.css";
 import { useTranslation } from "react-i18next";
+import LimiteDeError from "../../components/LimiteDeError";
+import { puedeMostrar3D } from "../../utils/soporte3D";
+
+const Cohete3D = lazy(() => import("./Cohete3D"));
 
 function Home() {
   const [t] = useTranslation("global");
+  const [mostrar3D] = useState(puedeMostrar3D);
+  const coheteImagen = <img src={DevRocket} alt="Rocket" />;
 
   return (
     <main className="hero section-page">
@@ -57,7 +64,15 @@ function Home() {
         </div>
       </div>
       <figure className="img-hero noSelect">
-        <img src={DevRocket} alt="Rocket" />
+        {mostrar3D ? (
+          <LimiteDeError nombre="Cohete3D" alternativa={coheteImagen}>
+            <Suspense fallback={coheteImagen}>
+              <Cohete3D />
+            </Suspense>
+          </LimiteDeError>
+        ) : (
+          coheteImagen
+        )}
       </figure>
       <div></div>
       <figure className="dev-jumi-photo noSelect">
