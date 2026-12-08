@@ -1,3 +1,4 @@
+import { StrictMode } from "react";
 import ReactDOM from "react-dom/client"; // Asegúrate de importar desde 'react-dom/client'
 import "./index.css";
 import i18next from "i18next";
@@ -22,10 +23,10 @@ const root = ReactDOM.createRoot(document.getElementById("root"));
 
 // Renderizado de la aplicación con i18next y GlobalStyles
 root.render(
-  <React.StrictMode>
+  <StrictMode>
     <I18nextProvider i18n={i18next}>
       <GlobalStyle />
       <App />
     </I18nextProvider>
-  </React.StrictMode>
+  </StrictMode>
 );
