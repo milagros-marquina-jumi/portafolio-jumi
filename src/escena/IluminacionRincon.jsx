@@ -20,9 +20,9 @@ const LUCES = {
     suelo: new Color("#2b241f"),
     hemisferio: 0.55,
     clave: new Color("#8ea4ff"),
-    intensidadClave: 0.55,
+    intensidadClave: 0.1,
     relleno: 0.16,
-    lampara: 7,
+    lampara: 3.8,
   },
 };
 const MATERIALES_NOCHE = {
@@ -32,6 +32,8 @@ const MATERIALES_NOCHE = {
   RA_Sol_Disco: { color: "#f3efe0", intensidad: 1.6 },
   RA_Cerro: { color: "#1e2b25", intensidad: 0.5 },
   RA_Pantalla_Lampara: { color: "#ffd9a6", intensidad: 2.6 },
+  PR_Guirnalda: { color: "#ffc66e", intensidad: 7 },
+  PR_Robot_Ojos: { color: "#7cf0c8", intensidad: 4 },
 };
 
 function recogerMateriales(escena) {
@@ -112,7 +114,7 @@ function IluminacionRincon({ escena, noche }) {
         shadow-mapSize-width={TAMANO_SOMBRA}
         shadow-mapSize-height={TAMANO_SOMBRA}
         shadow-bias={-0.0004}
-        shadow-normalBias={0.02}
+        shadow-normalBias={0.035}
         shadow-radius={4}
         shadow-camera-left={-3.5}
         shadow-camera-right={3.5}
@@ -124,7 +126,7 @@ function IluminacionRincon({ escena, noche }) {
         ref={lampara}
         position={posicionLampara}
         intensity={0}
-        distance={0}
+        distance={4.2}
         decay={2}
         color="#ffc58a"
       />
