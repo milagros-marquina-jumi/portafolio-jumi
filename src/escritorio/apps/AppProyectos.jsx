@@ -1,14 +1,17 @@
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Link, NavLink, useParams } from "react-router-dom";
-import { getAllProjects, getProjecById } from "../../data/projects";
+import { Link, useNavigate } from "react-router-dom";
+import { getAllProjects } from "../../data/projects";
 import {
+  IconoAdelante,
   IconoAtras,
   IconoBuscar,
   IconoCarpeta,
   IconoCodigo,
-  IconoEnlace,
+  IconoCuadricula,
+  IconoEditor,
   IconoMovil,
+  IconoPdf,
 } from "../Iconos";
 
 const CARPETAS = [
@@ -16,50 +19,28 @@ const CARPETAS = [
   { id: "web", ruta: "/projects/web", Icono: IconoCodigo },
   { id: "movil", ruta: "/projects/movil", Icono: IconoMovil },
 ];
+const COLORES_ETIQUETA = ["#ff5f57", "#febc2e", "#28c840", "#3d8bd9", "#a46ad6"];
 
-function DetalleProyecto({ proyecto, t }) {
-  const enlaces = [
-    { href: proyecto.github_link, texto: "GitHub", Icono: IconoCodigo },
-    { href: proyecto.link, texto: t("escritorio.sitio-web"), Icono: IconoEnlace },
-    { href: proyecto.app_store, texto: "App Store", Icono: IconoMovil },
-  ].filter((enlace) => enlace.href);
-
-  return (
-    <article className="detalle-proyecto">
-      <Link to={`/projects/${proyecto.type}`} className="detalle-volver">
-        <IconoAtras tamano={16} />
-        {t("escritorio.volver-carpeta")}
-      </Link>
-      <img src={proyecto.img_details} alt={proyecto.name} className="detalle-imagen" />
-      <div className="detalle-info">
-        <p className="detalle-tipo">{t(`escritorio.carpeta-${proyecto.type}`)}</p>
-        <h2>{proyecto.name}</h2>
-        <p>{proyecto.description}</p>
-        <ul className="lista-chips">
-          {proyecto.technologies.map((tecnologia) => (
-            <li key={tecnologia}>{tecnologia}</li>
-          ))}
-        </ul>
-        <div className="detalle-enlaces">
-          {enlaces.map(({ href, texto, Icono }) => (
-            <a key={texto} href={href} target="_blank" rel="noopener noreferrer">
-              <Icono tamano={16} />
-              {texto}
-            </a>
-          ))}
-        </div>
-      </div>
-    </article>
-  );
+function etiquetasFrecuentes(proyectos) {
+  const conteo = new Map();
+  for (const proyecto of proyectos) {
+    for (const tecnologia of proyecto.technologies) {
+      conteo.set(tecnologia, (conteo.get(tecnologia) ?? 0) + 1);
+    }
+  }
+  return [...conteo.entries()]
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, COLORES_ETIQUETA.length)
+    .map(([nombre]) => nombre);
 }
 
-function AppProyectos() {
+function AppProyectos({ carpeta, rutaCv }) {
   const [t] = useTranslation("global");
-  const { projectType: tipo, projectName: nombre } = useParams();
+  const navegar = useNavigate();
   const [busqueda, setBusqueda] = useState("");
-  const proyectos = getAllProjects();
-  const proyecto = nombre ? getProjecById(nombre) : null;
-  const carpeta = tipo ?? "todos";
+  const [vista, setVista] = useState("iconos");
+  const proyectos = useMemo(() => getAllProjects(), []);
+  const etiquetas = useMemo(() => etiquetasFrecuentes(proyectos), [proyectos]);
 
   const visibles = useMemo(() => {
     const texto = busqueda.trim().toLowerCase();
@@ -73,61 +54,120 @@ function AppProyectos() {
     });
   }, [proyectos, carpeta, busqueda]);
 
-  const cuenta = (id) =>
-    id === "todos" ? proyectos.length : proyectos.filter((p) => p.type === id).length;
-
-  const ruta = ["~", "proyectos", tipo, nombre].filter(Boolean).join("/");
-
   return (
-    <div className="app-proyectos">
-      <aside className="explorador-lateral">
-        <p className="explorador-titulo">{t("escritorio.carpetas")}</p>
-        {CARPETAS.map(({ id, ruta: destino, Icono }) => (
-          <NavLink
+    <div className="finder">
+      <aside className="finder-lateral">
+        <p className="finder-seccion">{t("escritorio.favoritos")}</p>
+        {CARPETAS.map(({ id, ruta, Icono }) => (
+          <Link
             key={id}
-            to={destino}
-            end
-            className={carpeta === id && !proyecto ? "carpeta active" : "carpeta"}
+            to={ruta}
+            className={carpeta === id ? "finder-item activo" : "finder-item"}
           >
-            <Icono tamano={18} />
+            <Icono tamano={16} />
             <span>{t(`escritorio.carpeta-${id}`)}</span>
-            <small>{cuenta(id)}</small>
-          </NavLink>
+          </Link>
+        ))}
+        <p className="finder-seccion">{t("escritorio.documentos")}</p>
+        <a className="finder-item" href={rutaCv} target="_blank" rel="noopener noreferrer">
+          <IconoPdf tamano={16} />
+          <span>cv.pdf</span>
+        </a>
+        <p className="finder-seccion">{t("escritorio.etiquetas")}</p>
+        {etiquetas.map((etiqueta, indice) => (
+          <button
+            key={etiqueta}
+            type="button"
+            className="finder-item finder-etiqueta"
+            style={{ "--color-etiqueta": COLORES_ETIQUETA[indice] }}
+            onClick={() => setBusqueda(etiqueta)}
+          >
+            <span className="finder-punto" />
+            <span>{etiqueta}</span>
+          </button>
         ))}
       </aside>
-      <div className="explorador-principal">
-        <div className="explorador-barra">
-          <code className="explorador-ruta">{ruta}</code>
-          {proyecto ? null : (
-            <label className="explorador-buscar">
-              <IconoBuscar tamano={16} />
-              <input
-                type="search"
-                value={busqueda}
-                onChange={(evento) => setBusqueda(evento.target.value)}
-                placeholder={t("project-type-page.search")}
-              />
-            </label>
-          )}
+      <div className="finder-principal">
+        <div className="finder-herramientas">
+          <div className="finder-grupo">
+            <button type="button" onClick={() => navegar(-1)} aria-label={t("escritorio.atras")}>
+              <IconoAtras tamano={18} />
+            </button>
+            <button type="button" onClick={() => navegar(1)} aria-label={t("escritorio.adelante")}>
+              <IconoAdelante tamano={18} />
+            </button>
+          </div>
+          <strong className="finder-titulo">{t(`escritorio.carpeta-${carpeta}`)}</strong>
+          <fieldset className="finder-grupo finder-vistas">
+            <legend className="sr-only">{t("escritorio.vista")}</legend>
+            <button
+              type="button"
+              className={vista === "iconos" ? "activo" : undefined}
+              aria-pressed={vista === "iconos"}
+              onClick={() => setVista("iconos")}
+              aria-label={t("escritorio.vista-iconos")}
+            >
+              <IconoCuadricula tamano={16} />
+            </button>
+            <button
+              type="button"
+              className={vista === "lista" ? "activo" : undefined}
+              aria-pressed={vista === "lista"}
+              onClick={() => setVista("lista")}
+              aria-label={t("escritorio.vista-lista")}
+            >
+              <IconoEditor tamano={16} />
+            </button>
+          </fieldset>
+          <label className="finder-buscar">
+            <IconoBuscar tamano={14} />
+            <input
+              type="search"
+              value={busqueda}
+              onChange={(evento) => setBusqueda(evento.target.value)}
+              placeholder={t("project-type-page.search")}
+            />
+          </label>
         </div>
-        {proyecto ? (
-          <DetalleProyecto proyecto={proyecto} t={t} />
-        ) : (
-          <ul className="rejilla-proyectos">
+        {vista === "iconos" ? (
+          <ul className="finder-iconos">
             {visibles.map((p) => (
               <li key={p.id}>
-                <Link to={`/projects/${p.type}/${p.id}`} className="tarjeta-proyecto">
+                <Link to={`/projects/${p.type}/${p.id}`} className="finder-archivo">
                   <img src={p.img} alt="" loading="lazy" />
                   <strong>{p.name}</strong>
-                  <span>{p.technologies.slice(0, 3).join(" · ")}</span>
+                  <span>{p.technologies.slice(0, 2).join(" · ")}</span>
                 </Link>
               </li>
             ))}
-            {visibles.length === 0 ? (
-              <li className="sin-resultados">{t("project-type-page.no-results")}</li>
-            ) : null}
+          </ul>
+        ) : (
+          <ul className="finder-lista">
+            <li className="finder-lista-cabecera" aria-hidden="true">
+              <span>{t("escritorio.columna-nombre")}</span>
+              <span>{t("escritorio.columna-tipo")}</span>
+              <span>{t("escritorio.columna-tecnologias")}</span>
+            </li>
+            {visibles.map((p) => (
+              <li key={p.id}>
+                <Link to={`/projects/${p.type}/${p.id}`} className="finder-fila">
+                  <span className="finder-fila-nombre">
+                    <img src={p.img} alt="" loading="lazy" />
+                    {p.name}
+                  </span>
+                  <span>{t(`escritorio.carpeta-${p.type}`)}</span>
+                  <span>{p.technologies.join(", ")}</span>
+                </Link>
+              </li>
+            ))}
           </ul>
         )}
+        {visibles.length === 0 ? (
+          <p className="finder-vacio">{t("project-type-page.no-results")}</p>
+        ) : null}
+        <footer className="finder-estado">
+          {t("escritorio.elementos", { n: visibles.length })}
+        </footer>
       </div>
     </div>
   );

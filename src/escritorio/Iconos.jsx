@@ -124,22 +124,6 @@ export function IconoAtras(props) {
   );
 }
 
-export function IconoMinimizar(props) {
-  return (
-    <Svg {...props}>
-      <path d="M7 15.5h10" />
-    </Svg>
-  );
-}
-
-export function IconoMaximizar(props) {
-  return (
-    <Svg {...props}>
-      <rect x="7" y="7" width="10" height="10" rx="1.5" />
-    </Svg>
-  );
-}
-
 export function IconoCuadricula(props) {
   return (
     <Svg {...props}>
@@ -193,6 +177,73 @@ export function IconoLuna(props) {
   return (
     <Svg {...props}>
       <path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z" />
+    </Svg>
+  );
+}
+
+export function IconoMenos(props) {
+  return (
+    <Svg {...props}>
+      <path d="M5.5 12h13" />
+    </Svg>
+  );
+}
+
+export function IconoExpandir(props) {
+  return (
+    <Svg {...props}>
+      <path d="M14 5.5h4.5V10M10 18.5H5.5V14M18.5 5.5l-5 5M5.5 18.5l5-5" />
+    </Svg>
+  );
+}
+
+export function IconoPersona(props) {
+  return (
+    <Svg {...props}>
+      <circle cx="12" cy="8.5" r="3.6" />
+      <path d="M5 19.5a7 7 0 0 1 14 0" />
+    </Svg>
+  );
+}
+
+export function IconoEnviar(props) {
+  return (
+    <Svg {...props}>
+      <path d="M20.5 3.5 10 14M20.5 3.5 14 20.5l-4-6.5-6.5-4z" />
+    </Svg>
+  );
+}
+
+export function IconoAdelante(props) {
+  return (
+    <Svg {...props}>
+      <path d="m9.5 6 6 6-6 6" />
+    </Svg>
+  );
+}
+
+export function IconoCandado(props) {
+  return (
+    <Svg {...props}>
+      <rect x="5.5" y="10.5" width="13" height="9.5" rx="1.8" />
+      <path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" />
+    </Svg>
+  );
+}
+
+export function IconoUbicacion(props) {
+  return (
+    <Svg {...props}>
+      <path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0C18.5 15.4 12 21 12 21z" />
+      <circle cx="12" cy="10" r="2.3" />
+    </Svg>
+  );
+}
+
+export function IconoDescargar(props) {
+  return (
+    <Svg {...props}>
+      <path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14" />
     </Svg>
   );
 }

@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef } from "react";
 import { Box3, MathUtils, Vector3 } from "three";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import IluminacionRincon from "./IluminacionRincon";
 import Personaje from "./Personaje";
 
 const RUTA_RINCON = new URL("../assets/models/rincon.glb", import.meta.url).href;
@@ -12,12 +13,12 @@ const RUTA_COHETE = new URL("../assets/models/cohete-v4.glb", import.meta.url).h
 const ARCHIVOS = [RUTA_RINCON, RUTA_PERSONAJE, RUTA_COHETE];
 const FOV_HORIZONTAL_BASE = 39.6;
 const ASPECTO_BASE = 16 / 9;
-const DURACION_VUELO = 1.4;
-const ALTURA_ARCO = 0.45;
+const DURACION_VUELO = 1.5;
+const ALTURA_ARCO = 0.18;
 const AMPLITUD_PARALAJE = 0.045;
 const SUAVIDAD_PARALAJE = 2.5;
 const ESCALA_COHETE = 0.92;
-const DESDE_PANTALLA = new Vector3(0.8, 0.45, -0.45);
+const DESDE_PANTALLA = new Vector3(0.1, 0.16, 0.74);
 const ARRIBA = new Vector3(0, 1, 0);
 const OBJETIVO_PANORAMICA = new Vector3(-0.25, 0.35, -0.55);
 const DISTANCIA_PANORAMICA = 1.75;
@@ -72,31 +73,43 @@ function posePantalla(pantalla) {
   return { posicion: objetivo.clone().add(DESDE_PANTALLA), objetivo };
 }
 
-function rectPantalla(pantalla, camara, pose, tamano) {
-  const temporal = camara.clone();
-  temporal.position.copy(pose.posicion);
-  temporal.lookAt(pose.objetivo);
-  temporal.updateMatrixWorld(true);
-  temporal.updateProjectionMatrix();
+const puntoProyectado = new Vector3();
+
+function rectPantalla(pantalla, camara, tamano) {
+  camara.updateMatrixWorld(true);
+  pantalla.updateWorldMatrix(true, false);
   if (!pantalla.geometry.boundingBox) pantalla.geometry.computeBoundingBox();
   const { min, max } = pantalla.geometry.boundingBox;
-  const xs = [];
-  const ys = [];
+  let izquierda = Number.POSITIVE_INFINITY;
+  let derecha = Number.NEGATIVE_INFINITY;
+  let arriba = Number.POSITIVE_INFINITY;
+  let abajo = Number.NEGATIVE_INFINITY;
   for (const x of [min.x, max.x]) {
     for (const y of [min.y, max.y]) {
       for (const z of [min.z, max.z]) {
-        const punto = new Vector3(x, y, z).applyMatrix4(pantalla.matrixWorld).project(temporal);
-        xs.push(((punto.x + 1) / 2) * tamano.width);
-        ys.push(((1 - punto.y) / 2) * tamano.height);
+        puntoProyectado.set(x, y, z).applyMatrix4(pantalla.matrixWorld).project(camara);
+        const px = ((puntoProyectado.x + 1) / 2) * tamano.width;
+        const py = ((1 - puntoProyectado.y) / 2) * tamano.height;
+        izquierda = Math.min(izquierda, px);
+        derecha = Math.max(derecha, px);
+        arriba = Math.min(arriba, py);
+        abajo = Math.max(abajo, py);
       }
     }
   }
   return {
-    izquierda: Math.max(0, Math.min(...xs)),
-    derecha: Math.max(0, tamano.width - Math.max(...xs)),
-    arriba: Math.max(0, Math.min(...ys)),
-    abajo: Math.max(0, tamano.height - Math.max(...ys)),
+    izquierda: Math.max(0, izquierda),
+    derecha: Math.max(0, tamano.width - derecha),
+    arriba: Math.max(0, arriba),
+    abajo: Math.max(0, tamano.height - abajo),
   };
+}
+
+function rectDistinto(a, b) {
+  if (!a || !b) return true;
+  return ["izquierda", "derecha", "arriba", "abajo"].some(
+    (lado) => Math.abs(a[lado] - b[lado]) > 1
+  );
 }
 
 function fovVertical(aspecto) {
@@ -153,7 +166,7 @@ function useControlInicio(activo, lienzo) {
   return control;
 }
 
-function CamaraGuiada({ principal, pantalla, seccion, alRectPantalla }) {
+function CamaraGuiada({ principal, pantalla, seccion, alRectPantalla, alTerminarVuelo }) {
   const { camera: camara, size: tamano, gl } = useThree();
   const posicionBase = useRef(new Vector3());
   const objetivoBase = useRef(new Vector3());
@@ -161,6 +174,8 @@ function CamaraGuiada({ principal, pantalla, seccion, alRectPantalla }) {
   const suave = useRef({ acercamiento: ACERCAMIENTO_INICIAL, orbita: 0 });
   const primeraVez = useRef(true);
   const vueloActivo = useRef(false);
+  const ultimoRect = useRef(null);
+  const haciaPantalla = Boolean(seccion && pantalla);
   const control = useControlInicio(!seccion, gl.domElement);
   const derecha = useMemo(() => new Vector3(), []);
   const arribaLocal = useMemo(() => new Vector3(), []);
@@ -171,15 +186,19 @@ function CamaraGuiada({ principal, pantalla, seccion, alRectPantalla }) {
     camara.near = 0.02;
     camara.far = 60;
     camara.updateProjectionMatrix();
+    ultimoRect.current = null;
+  }, [camara, tamano]);
+
+  useEffect(() => {
     if (!principal) return undefined;
-    const destino =
-      seccion && pantalla
+    const destinoActual = () =>
+      haciaPantalla
         ? posePantalla(pantalla)
         : poseInicio(principal, suave.current.acercamiento, suave.current.orbita);
-    if (seccion && pantalla) alRectPantalla?.(rectPantalla(pantalla, camara, destino, tamano));
 
     if (primeraVez.current) {
       primeraVez.current = false;
+      const destino = destinoActual();
       posicionBase.current.copy(destino.posicion);
       objetivoBase.current.copy(destino.objetivo);
       return undefined;
@@ -194,6 +213,7 @@ function CamaraGuiada({ principal, pantalla, seccion, alRectPantalla }) {
       duration: DURACION_VUELO,
       ease: "power2.inOut",
       onUpdate: () => {
+        const destino = destinoActual();
         const p = progreso.valor;
         posicionBase.current.lerpVectors(posicionInicial, destino.posicion, p);
         posicionBase.current.y += Math.sin(Math.PI * p) * ALTURA_ARCO;
@@ -201,27 +221,40 @@ function CamaraGuiada({ principal, pantalla, seccion, alRectPantalla }) {
       },
       onComplete: () => {
         vueloActivo.current = false;
+        if (haciaPantalla) {
+          camara.position.copy(posicionBase.current);
+          camara.lookAt(objetivoBase.current);
+          ultimoRect.current = rectPantalla(pantalla, camara, tamano);
+          alRectPantalla?.(ultimoRect.current);
+        }
+        alTerminarVuelo?.(haciaPantalla ? "pantalla" : "inicio");
       },
     });
     return () => {
       vuelo.kill();
       vueloActivo.current = false;
     };
-  }, [principal, pantalla, seccion, camara, tamano, alRectPantalla]);
+  }, [principal, pantalla, haciaPantalla, camara, tamano, alRectPantalla, alTerminarVuelo]);
 
   useFrame((estado, delta) => {
     const factor = Math.min(1, delta * SUAVIDAD_PARALAJE);
-    if (!seccion && !vueloActivo.current && principal) {
-      const s = suave.current;
-      const objetivo = control.current;
-      const pasoCamara = Math.min(1, delta * SUAVIDAD_CAMARA);
-      s.acercamiento += (objetivo.acercamiento - s.acercamiento) * pasoCamara;
-      s.orbita += (objetivo.orbita - s.orbita) * pasoCamara;
-      const pose = poseInicio(principal, s.acercamiento, s.orbita);
-      posicionBase.current.copy(pose.posicion);
-      objetivoBase.current.copy(pose.objetivo);
+    if (!vueloActivo.current && principal) {
+      if (haciaPantalla) {
+        const pose = posePantalla(pantalla);
+        posicionBase.current.copy(pose.posicion);
+        objetivoBase.current.copy(pose.objetivo);
+      } else {
+        const s = suave.current;
+        const objetivo = control.current;
+        const pasoCamara = Math.min(1, delta * SUAVIDAD_CAMARA);
+        s.acercamiento += (objetivo.acercamiento - s.acercamiento) * pasoCamara;
+        s.orbita += (objetivo.orbita - s.orbita) * pasoCamara;
+        const pose = poseInicio(principal, s.acercamiento, s.orbita);
+        posicionBase.current.copy(pose.posicion);
+        objetivoBase.current.copy(pose.objetivo);
+      }
     }
-    const intensidad = seccion ? 0.15 : 1;
+    const intensidad = seccion ? 0 : 1;
     puntero.current.x += (estado.pointer.x * intensidad - puntero.current.x) * factor;
     puntero.current.y += (estado.pointer.y * intensidad - puntero.current.y) * factor;
     direccion.copy(objetivoBase.current).sub(posicionBase.current);
@@ -235,6 +268,13 @@ function CamaraGuiada({ principal, pantalla, seccion, alRectPantalla }) {
       .addScaledVector(derecha, puntero.current.x * amplitud)
       .addScaledVector(arribaLocal, puntero.current.y * amplitud * 0.6);
     camara.lookAt(objetivoBase.current);
+    if (haciaPantalla && !vueloActivo.current) {
+      const rect = rectPantalla(pantalla, camara, tamano);
+      if (rectDistinto(rect, ultimoRect.current)) {
+        ultimoRect.current = rect;
+        alRectPantalla?.(rect);
+      }
+    }
   });
 
   return null;
@@ -264,7 +304,16 @@ function CoheteRepisa({ ancla, alProgreso }) {
   );
 }
 
-function Rincon({ seccion, alElegir, alPasarSeccion, alProgreso, alRectPantalla, saludando }) {
+function Rincon({
+  seccion,
+  noche,
+  alElegir,
+  alPasarSeccion,
+  alProgreso,
+  alRectPantalla,
+  alTerminarVuelo,
+  saludando,
+}) {
   const rincon = useLoader(
     GLTFLoader,
     RUTA_RINCON,
@@ -328,14 +377,16 @@ function Rincon({ seccion, alElegir, alPasarSeccion, alProgreso, alRectPantalla,
 
   return (
     <>
+      <IluminacionRincon escena={rincon.scene} noche={noche} />
       <group onPointerOver={alPasar} onPointerOut={alSalir} onClick={alPulsar}>
         <primitive object={rincon.scene} />
         {preparado.anclaPersonaje ? (
           <Personaje
             modelo={personaje}
             ancla={preparado.anclaPersonaje}
-            mirandoPantalla={Boolean(seccion)}
+            mostrandoLaptop={Boolean(seccion)}
             saludando={saludando}
+            noche={noche}
           />
         ) : null}
       </group>
@@ -347,6 +398,7 @@ function Rincon({ seccion, alElegir, alPasarSeccion, alProgreso, alRectPantalla,
         pantalla={pantalla}
         seccion={seccion}
         alRectPantalla={alRectPantalla}
+        alTerminarVuelo={alTerminarVuelo}
       />
     </>
   );
@@ -355,11 +407,13 @@ function Rincon({ seccion, alElegir, alPasarSeccion, alProgreso, alRectPantalla,
 function EscenaRincon({
   seccion,
   pausada,
+  noche,
   saludando,
   alElegir,
   alPasarSeccion,
   alProgreso,
   alRectPantalla,
+  alTerminarVuelo,
 }) {
   return (
     <Canvas
@@ -370,29 +424,14 @@ function EscenaRincon({
       dpr={[1, 1.75]}
       gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
     >
-      <hemisphereLight args={["#fff4e6", "#a8998a", 0.95]} />
-      <directionalLight
-        position={[-2.2, 4.2, -3.2]}
-        intensity={2.4}
-        color="#ffe2bf"
-        castShadow
-        shadow-mapSize-width={2048}
-        shadow-mapSize-height={2048}
-        shadow-bias={-0.0004}
-        shadow-normalBias={0.02}
-        shadow-radius={4}
-        shadow-camera-left={-3}
-        shadow-camera-right={3}
-        shadow-camera-top={3}
-        shadow-camera-bottom={-3}
-      />
-      <directionalLight position={[3, 2.2, 4]} intensity={0.55} color="#f2ecff" />
       <Rincon
         seccion={seccion}
+        noche={noche}
         alElegir={alElegir}
         alPasarSeccion={alPasarSeccion}
         alProgreso={alProgreso}
         alRectPantalla={alRectPantalla}
+        alTerminarVuelo={alTerminarVuelo}
         saludando={saludando}
       />
     </Canvas>

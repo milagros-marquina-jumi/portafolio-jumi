@@ -2,7 +2,9 @@ import emailjs from "emailjs-com";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import Swal from "sweetalert2";
-import Hablemos from "/assets/img/jumi-hablemos.webp";
+import Senalando from "/assets/img/mila-senalando.webp";
+import { useTema } from "../../components/TemaContexto";
+import { IconoEnviar } from "../Iconos";
 
 const SERVICE_ID = "service_60ixqcb";
 const TEMPLATE_ID = "template_6u5l0nn";
@@ -26,6 +28,8 @@ const REDES = [
 
 function AppCorreo() {
   const [t] = useTranslation("global");
+  const { tema } = useTema();
+  const temaCaptcha = useRef(tema === "dark" ? "dark" : "light");
   const [valores, setValores] = useState(VALORES_INICIALES);
   const [tocados, setTocados] = useState({});
   const [enviando, setEnviando] = useState(false);
@@ -84,7 +88,7 @@ function AppCorreo() {
       if (captchaRef.current.childElementCount > 0) return;
       widgetId.current = window.grecaptcha.render(captchaRef.current, {
         sitekey: RECAPTCHA_SITE_KEY,
-        theme: "dark",
+        theme: temaCaptcha.current,
         callback: () => setCaptchaResuelto(true),
         "expired-callback": () => setCaptchaResuelto(false),
         "error-callback": () => setCaptchaResuelto(false),
@@ -139,9 +143,23 @@ function AppCorreo() {
     }
   };
 
+  const bloqueado = !formularioValido || !captchaResuelto || enviando;
+
   return (
-    <div className="app-correo">
+    <div className="correo">
       <form className="correo-redactar" onSubmit={enviar} autoComplete="off" noValidate>
+        <div className="correo-herramientas">
+          <strong>{t("escritorio.mensaje-nuevo")}</strong>
+          <button
+            type="submit"
+            className="correo-enviar"
+            disabled={bloqueado}
+            aria-label={t("contact-page.btn-send")}
+            title={captchaResuelto ? t("contact-page.btn-send") : t("contact-page.captcha")}
+          >
+            <IconoEnviar tamano={17} />
+          </button>
+        </div>
         <div className="correo-campo correo-para">
           <span>{t("escritorio.correo-para")}</span>
           <strong>Milagros Marquina</strong>
@@ -195,8 +213,8 @@ function AppCorreo() {
           <div className="captcha" ref={captchaRef}></div>
           <button
             type="submit"
-            className="boton-escritorio boton-principal"
-            disabled={!formularioValido || !captchaResuelto || enviando}
+            className="boton-mac boton-principal"
+            disabled={bloqueado}
             title={captchaResuelto ? undefined : t("contact-page.captcha")}
           >
             {enviando ? t("contact-page.sending") : t("contact-page.btn-send")}
@@ -204,7 +222,8 @@ function AppCorreo() {
         </div>
       </form>
       <aside className="correo-lateral">
-        <img src={Hablemos} alt="" className="correo-ilustracion" />
+        <img src={Senalando} alt={t("escritorio.alt-senalando")} className="correo-figura" />
+        <h2>{t("contact-page.heading")}</h2>
         <p>{t("contact-page.subtitle")}</p>
         <div className="correo-redes">
           {REDES.map(({ nombre, clase, href }) => (

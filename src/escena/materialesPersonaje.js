@@ -56,53 +56,69 @@ export function llevaContorno(nombre) {
   return !SIN_CONTORNO.some((prefijo) => nombre.startsWith(prefijo));
 }
 
-export function texturaEscritorio() {
-  const lienzo = document.createElement("canvas");
-  lienzo.width = 640;
-  lienzo.height = 400;
-  const ctx = lienzo.getContext("2d");
-  ctx.fillStyle = "#161514";
-  ctx.fillRect(0, 0, 640, 400);
-  ctx.fillStyle = "#211f1d";
-  ctx.fillRect(0, 0, 640, 26);
+const ANCHO_PANTALLA = 640;
+const ALTO_PANTALLA = 400;
+const COLORES_DOCK = [
+  "#e7a83b",
+  "#8bb83f",
+  "#3d8bd9",
+  "#2d2b29",
+  "#c9503e",
+  "#24292f",
+  "#0a66c2",
+  "#1fae55",
+];
+
+function dibujarFondo(ctx, imagen, noche) {
+  ctx.fillStyle = noche ? "#141821" : "#e9e1d6";
+  ctx.fillRect(0, 0, ANCHO_PANTALLA, ALTO_PANTALLA);
+  if (!imagen) return;
+  const escala = Math.max(ANCHO_PANTALLA / imagen.width, ALTO_PANTALLA / imagen.height);
+  const ancho = imagen.width * escala;
+  const alto = imagen.height * escala;
+  ctx.drawImage(imagen, (ANCHO_PANTALLA - ancho) / 2, (ALTO_PANTALLA - alto) / 2, ancho, alto);
+}
+
+function dibujarSistema(ctx, noche) {
+  ctx.fillStyle = noche ? "rgba(20, 20, 24, 0.55)" : "rgba(246, 244, 240, 0.6)";
+  ctx.fillRect(0, 0, ANCHO_PANTALLA, 18);
   ctx.fillStyle = "#e7a83b";
   ctx.beginPath();
-  ctx.arc(18, 13, 6, 0, Math.PI * 2);
+  ctx.arc(14, 9, 5, 0, Math.PI * 2);
   ctx.fill();
-  ctx.fillRect(548, 7, 80, 12);
-  for (let i = 0; i < 4; i += 1) {
-    ctx.fillStyle = "#e7a83b";
-    ctx.fillRect(16, 46 + i * 52, 26, 20);
-    ctx.fillStyle = "#3a3633";
-    ctx.fillRect(12, 70 + i * 52, 34, 5);
-  }
-  ctx.fillStyle = "#211f1d";
-  ctx.fillRect(90, 46, 470, 290);
-  ctx.fillStyle = "#2b2826";
-  ctx.fillRect(90, 46, 470, 24);
-  ctx.fillStyle = "#9dc54c";
-  ctx.fillRect(104, 54, 90, 8);
-  for (let fila = 0; fila < 2; fila += 1) {
-    for (let col = 0; col < 3; col += 1) {
-      const x = 196 + col * 120;
-      const y = 92 + fila * 116;
-      ctx.fillStyle = "#2b2826";
-      ctx.fillRect(x, y, 108, 100);
-      ctx.fillStyle = ["#3d5a8a", "#8a5a3d", "#e7a83b", "#5a8a3d", "#6a4a8a", "#3d7a8a"][
-        fila * 3 + col
-      ];
-      ctx.fillRect(x + 6, y + 6, 96, 60);
-      ctx.fillStyle = "#cfc8bc";
-      ctx.fillRect(x + 6, y + 74, 70, 6);
-    }
-  }
-  ctx.fillStyle = "#211f1d";
-  ctx.fillRect(220, 356, 200, 32);
-  for (let i = 0; i < 5; i += 1) {
-    ctx.fillStyle = i === 1 ? "#e7a83b" : "#3a3633";
-    ctx.fillRect(232 + i * 38, 362, 24, 20);
-  }
+  ctx.fillStyle = noche ? "rgba(255, 255, 255, 0.85)" : "rgba(30, 30, 30, 0.8)";
+  ctx.fillRect(26, 6, 46, 6);
+  ctx.fillRect(560, 6, 66, 6);
+  const anchoDock = COLORES_DOCK.length * 34 + 14;
+  const xDock = (ANCHO_PANTALLA - anchoDock) / 2;
+  ctx.fillStyle = noche ? "rgba(40, 40, 46, 0.6)" : "rgba(255, 255, 255, 0.45)";
+  ctx.beginPath();
+  ctx.roundRect(xDock, ALTO_PANTALLA - 46, anchoDock, 40, 12);
+  ctx.fill();
+  COLORES_DOCK.forEach((color, indice) => {
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.roundRect(xDock + 10 + indice * 34, ALTO_PANTALLA - 40, 28, 28, 7);
+    ctx.fill();
+  });
+}
+
+export function texturaEscritorio(urlFondo, noche) {
+  const lienzo = document.createElement("canvas");
+  lienzo.width = ANCHO_PANTALLA;
+  lienzo.height = ALTO_PANTALLA;
+  const ctx = lienzo.getContext("2d");
   const textura = new CanvasTexture(lienzo);
   textura.colorSpace = SRGBColorSpace;
+  textura.flipY = false;
+  const dibujar = (imagen) => {
+    dibujarFondo(ctx, imagen, noche);
+    dibujarSistema(ctx, noche);
+    textura.needsUpdate = true;
+  };
+  dibujar(null);
+  const imagen = new Image();
+  imagen.onload = () => dibujar(imagen);
+  imagen.src = urlFondo;
   return textura;
 }

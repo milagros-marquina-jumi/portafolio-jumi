@@ -13,5 +13,6 @@ export function seccionDeRuta(ruta) {
   if (ruta.startsWith("/projects")) return "proyectos";
   if (ruta.startsWith("/about-me")) return "sobre-mi";
   if (ruta.startsWith("/contact")) return "contacto";
+  if (ruta.startsWith("/desktop")) return "escritorio";
   return null;
 }

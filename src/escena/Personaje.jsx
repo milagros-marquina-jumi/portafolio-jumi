@@ -1,6 +1,8 @@
 import { createPortal, useFrame } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
 import { Euler, MathUtils, Mesh, MeshBasicMaterial, Quaternion, Vector3 } from "three";
+import FondoDia from "../assets/img/fondo-escritorio.webp";
+import FondoNoche from "../assets/img/fondo-escritorio-noche.webp";
 import {
   llevaContorno,
   materialContorno,
@@ -13,6 +15,17 @@ const CABECEO_MAX = 0.22;
 const INTERVALO_PARPADEO = 3.6;
 const DURACION_PARPADEO = 0.14;
 const SUAVIDAD = 4;
+const VELOCIDAD_LAPTOP = 1.7;
+const LARGO_BRAZO = 0.15;
+const LARGO_ANTEBRAZO = 0.165;
+const AVANCE_LAPTOP = new Vector3(0, 0.11, 0.17);
+const ALZA_GIRO = 0.07;
+const SEPARACION_MANOS = 0.16;
+const EJE_VERTICAL = new Vector3(0, 1, 0);
+const LADOS = [
+  { clave: "I", signo: -1 },
+  { clave: "D", signo: 1 },
+];
 
 function prepararMallas(escena) {
   if (escena.userData.preparada) return;
@@ -22,7 +35,10 @@ function prepararMallas(escena) {
     if (!objeto.isMesh) return;
     const nombre = objeto.name;
     if (nombre.startsWith("PJ_Laptop_Pantalla")) {
-      objeto.material = new MeshBasicMaterial({ map: texturaEscritorio(), toneMapped: false });
+      const dia = texturaEscritorio(FondoDia, false);
+      const noche = texturaEscritorio(FondoNoche, true);
+      objeto.material = new MeshBasicMaterial({ map: dia, toneMapped: false });
+      objeto.material.userData.texturas = { dia, noche };
       return;
     }
     if (nombre.startsWith("PJ_Brillo")) {
@@ -44,9 +60,16 @@ function prepararMallas(escena) {
 }
 
 function orientarHacia(pivote, reposo, destino, salida) {
-  const mundo = new Quaternion().setFromUnitVectors(reposo.normalize(), destino.normalize());
+  const mundo = new Quaternion().setFromUnitVectors(
+    reposo.clone().normalize(),
+    destino.normalize()
+  );
   pivote.parent.getWorldQuaternion(salida);
   return salida.invert().multiply(mundo);
+}
+
+function suavizar(valor) {
+  return valor * valor * (3 - 2 * valor);
 }
 
 function girarDesdeBase(pivote, base, euler, temporal) {
@@ -85,24 +108,69 @@ function animarTecleo({ pivotes, base }, intensidad, t, temporal) {
   );
 }
 
+function moverLaptop({ laptop, base }, mezcla, temporal) {
+  if (!laptop) return;
+  const e = suavizar(mezcla);
+  laptop.position.copy(base.laptopPosicion).addScaledVector(AVANCE_LAPTOP, e);
+  laptop.position.y += Math.sin(Math.PI * e) * ALZA_GIRO;
+  temporal.cuaternion.setFromAxisAngle(EJE_VERTICAL, Math.PI * e);
+  laptop.quaternion.copy(base.laptopRotacion).multiply(temporal.cuaternion);
+}
+
+function resolverBrazo(hombro, objetivo, signo, v) {
+  v.direccion.copy(objetivo).sub(hombro);
+  const distancia = Math.min(v.direccion.length(), LARGO_BRAZO + LARGO_ANTEBRAZO - 0.002);
+  v.direccion.normalize();
+  const a =
+    (LARGO_BRAZO * LARGO_BRAZO - LARGO_ANTEBRAZO * LARGO_ANTEBRAZO + distancia * distancia) /
+    (2 * distancia);
+  const h = Math.sqrt(Math.max(0, LARGO_BRAZO * LARGO_BRAZO - a * a));
+  v.polo.set(signo * 0.75, -0.65, -0.1);
+  v.polo.addScaledVector(v.direccion, -v.polo.dot(v.direccion)).normalize();
+  v.codo.copy(hombro).addScaledVector(v.direccion, a).addScaledVector(v.polo, h);
+  v.mano.copy(hombro).addScaledVector(v.direccion, distancia);
+  v.superior.copy(v.codo).sub(hombro);
+  v.inferior.copy(v.mano).sub(v.codo);
+}
+
+function sostenerLaptop({ pivotes, laptop }, peso, temporal) {
+  if (!laptop || peso <= 0.001) return;
+  const v = temporal.vectores;
+  laptop.getWorldPosition(v.centro);
+  for (const { clave, signo } of LADOS) {
+    const hombro = pivotes[`hombro${clave}`];
+    const codo = pivotes[`codo${clave}`];
+    if (!hombro || !codo) continue;
+    hombro.getWorldPosition(v.hombro);
+    v.objetivo.copy(v.centro).add(v.lateral.set(signo * SEPARACION_MANOS, -0.01, -0.02));
+    resolverBrazo(v.hombro, v.objetivo, signo, v);
+    orientarHacia(hombro, v.reposoBrazo.set(signo * 0.25, -1, 0), v.superior, temporal.objetivo);
+    hombro.quaternion.slerp(temporal.objetivo, peso);
+    orientarHacia(
+      codo,
+      v.reposoAntebrazo.set(signo * 0.12, -1, 0.04),
+      v.inferior,
+      temporal.objetivo
+    );
+    codo.quaternion.slerp(temporal.objetivo, peso);
+  }
+}
+
 function animarSaludo({ pivotes, base }, peso, t, temporal) {
   if (!pivotes.hombroD || !base.hombroD) return;
-  if (peso <= 0.001) {
-    pivotes.hombroD.quaternion.copy(base.hombroD);
-    return;
-  }
+  if (peso <= 0.001) return;
   orientarHacia(
     pivotes.hombroD,
-    new Vector3(0.25, -1, 0),
-    new Vector3(0.7, 0.75, 0.25),
+    temporal.vectores.reposoBrazo.set(0.25, -1, 0),
+    temporal.vectores.superior.set(0.7, 0.75, 0.25),
     temporal.objetivo
   );
-  pivotes.hombroD.quaternion.copy(base.hombroD).slerp(temporal.objetivo, peso);
+  pivotes.hombroD.quaternion.slerp(temporal.objetivo, peso);
   if (!pivotes.codoD) return;
   orientarHacia(
     pivotes.codoD,
-    new Vector3(0.12, -1, 0.04),
-    new Vector3(0.25 + Math.sin(t * 9) * 0.35, 1, 0.2),
+    temporal.vectores.reposoAntebrazo.set(0.12, -1, 0.04),
+    temporal.vectores.inferior.set(0.25 + Math.sin(t * 9) * 0.35, 1, 0.2),
     temporal.objetivo
   );
   pivotes.codoD.quaternion.slerp(temporal.objetivo, peso);
@@ -116,7 +184,33 @@ function animarParpadeo({ ojos }, s, t) {
   if (fase >= 1) s.proximoParpadeo = t + INTERVALO_PARPADEO * (0.6 + Math.random() * 0.8);
 }
 
-function Personaje({ modelo, ancla, mirandoPantalla, saludando }) {
+function crearTemporales() {
+  const vectores = {};
+  for (const nombre of [
+    "centro",
+    "hombro",
+    "objetivo",
+    "lateral",
+    "direccion",
+    "polo",
+    "codo",
+    "mano",
+    "superior",
+    "inferior",
+    "reposoBrazo",
+    "reposoAntebrazo",
+  ]) {
+    vectores[nombre] = new Vector3();
+  }
+  return {
+    euler: new Euler(),
+    cuaternion: new Quaternion(),
+    objetivo: new Quaternion(),
+    vectores,
+  };
+}
+
+function Personaje({ modelo, ancla, mostrandoLaptop, saludando, noche }) {
   const escena = useMemo(() => {
     prepararMallas(modelo.scene);
     return modelo.scene;
@@ -127,23 +221,40 @@ function Personaje({ modelo, ancla, mirandoPantalla, saludando }) {
     const pivotes = {
       cabeza: buscar("Pivote_Cabeza"),
       torso: buscar("Pivote_Torso"),
+      hombroI: buscar("Pivote_Hombro_I"),
       hombroD: buscar("Pivote_Hombro_D"),
-      codoD: buscar("Pivote_Codo_D"),
       codoI: buscar("Pivote_Codo_I"),
+      codoD: buscar("Pivote_Codo_D"),
     };
     const base = {};
     for (const [clave, pivote] of Object.entries(pivotes)) {
       if (pivote) base[clave] = pivote.quaternion.clone();
     }
+    const laptop = buscar("Interactivo_Laptop");
+    if (laptop) {
+      base.laptopPosicion = laptop.position.clone();
+      base.laptopRotacion = laptop.quaternion.clone();
+    }
     const ojos = ["PJ_Ojo_I", "PJ_Ojo_D", "PJ_Brillo_I", "PJ_Brillo_D"].map(buscar).filter(Boolean);
-    return { pivotes, base, ojos };
+    const pantalla = buscar("PJ_Laptop_Pantalla");
+    return { pivotes, base, ojos, laptop, pantalla };
   }, [escena]);
 
-  const estado = useRef({ giro: 0, cabeceo: 0, saludo: 0, proximoParpadeo: 2 });
-  const temporal = useMemo(
-    () => ({ euler: new Euler(), cuaternion: new Quaternion(), objetivo: new Quaternion() }),
-    []
-  );
+  const estado = useRef({
+    giro: 0,
+    cabeceo: 0,
+    saludo: 0,
+    laptop: mostrandoLaptop ? 1 : 0,
+    proximoParpadeo: 2,
+  });
+  const temporal = useMemo(crearTemporales, []);
+
+  useEffect(() => {
+    const material = piezas.pantalla?.material;
+    const texturas = material?.userData?.texturas;
+    if (!texturas) return;
+    material.map = noche ? texturas.noche : texturas.dia;
+  }, [piezas, noche]);
 
   useEffect(() => () => document.body.classList.remove("cursor-escena"), []);
 
@@ -151,18 +262,31 @@ function Personaje({ modelo, ancla, mirandoPantalla, saludando }) {
     const s = estado.current;
     const t = clock.getElapsedTime();
     const factor = Math.min(1, delta * SUAVIDAD);
-    const giroObjetivo = mirandoPantalla ? 0 : MathUtils.clamp(pointer.x, -1, 1) * GIRO_MAX;
-    const cabeceoObjetivo = mirandoPantalla
-      ? 0.18
+    const objetivoLaptop = mostrandoLaptop ? 1 : 0;
+    s.laptop = MathUtils.clamp(
+      s.laptop + Math.sign(objetivoLaptop - s.laptop) * delta * VELOCIDAD_LAPTOP,
+      Math.min(s.laptop, objetivoLaptop),
+      Math.max(s.laptop, objetivoLaptop)
+    );
+    const giroObjetivo = mostrandoLaptop ? 0 : MathUtils.clamp(pointer.x, -1, 1) * GIRO_MAX;
+    const cabeceoObjetivo = mostrandoLaptop
+      ? -0.04
       : -MathUtils.clamp(pointer.y, -1, 1) * CABECEO_MAX;
     s.giro += (giroObjetivo - s.giro) * factor;
     s.cabeceo += (cabeceoObjetivo - s.cabeceo) * factor;
-    s.saludo += ((saludando ? 1 : 0) - s.saludo) * Math.min(1, delta * 5);
+    const quiereSaludar = saludando && !mostrandoLaptop;
+    s.saludo += ((quiereSaludar ? 1 : 0) - s.saludo) * Math.min(1, delta * 5);
 
+    const peso = suavizar(s.laptop);
+    moverLaptop(piezas, s.laptop, temporal);
     animarCabeza(piezas, s, t, temporal);
     animarRespiracion(piezas, t);
-    animarTecleo(piezas, (1 - s.saludo) * (mirandoPantalla ? 1 : 0.7), t, temporal);
-    animarSaludo(piezas, s.saludo, t, temporal);
+    for (const clave of ["hombroI", "hombroD"]) {
+      if (piezas.pivotes[clave]) piezas.pivotes[clave].quaternion.copy(piezas.base[clave]);
+    }
+    animarTecleo(piezas, (1 - s.saludo) * (1 - peso) * 0.7, t, temporal);
+    sostenerLaptop(piezas, peso, temporal);
+    animarSaludo(piezas, s.saludo * (1 - peso), t, temporal);
     animarParpadeo(piezas, s, t);
   });
 

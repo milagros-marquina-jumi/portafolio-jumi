@@ -13,8 +13,9 @@ import { TemaContexto } from "./TemaContexto";
 import "../escena/escena.css";
 
 const EscenaRincon = lazy(() => import("../escena/EscenaRincon"));
-const ESPERA_PAUSA_ESCENA = 2600;
+const ESPERA_PAUSA_ESCENA = 3200;
 const DURACION_SALIDA_BIENVENIDA = 700;
+const ESPERA_MAXIMA_VUELO = 2600;
 
 function Layout({ children, tema, alCambiarTema }) {
   const [t] = useTranslation("global");
@@ -26,7 +27,9 @@ function Layout({ children, tema, alCambiarTema }) {
   const [progreso, setProgreso] = useState(0);
   const [bienvenida, setBienvenida] = useState(() => (ruta === "/" ? "visible" : "oculta"));
   const [rect, setRect] = useState(null);
+  const [rutaRevelada, setRutaRevelada] = useState(null);
   const rutaAnterior = useRef(null);
+  const rutaActual = useRef(ruta);
   const entrada = useRef({ ruta: null, desdeRincon: false });
   const seccion = seccionDeRuta(ruta);
   const enInicio = ruta === "/";
@@ -34,11 +37,24 @@ function Layout({ children, tema, alCambiarTema }) {
     entrada.current = { ruta, desdeRincon: escenaActiva && rutaAnterior.current === "/" };
   }
   const desdeRincon = entrada.current.desdeRincon;
+  const revelado = !desdeRincon || rutaRevelada === ruta;
   const valorTema = useMemo(() => ({ tema, cambiarTema: alCambiarTema }), [tema, alCambiarTema]);
 
   useEffect(() => {
     rutaAnterior.current = ruta;
+    rutaActual.current = ruta;
+    if (ruta === "/") setRutaRevelada(null);
   }, [ruta]);
+
+  useEffect(() => {
+    if (revelado) return undefined;
+    const temporizador = setTimeout(() => setRutaRevelada(ruta), ESPERA_MAXIMA_VUELO);
+    return () => clearTimeout(temporizador);
+  }, [revelado, ruta]);
+
+  const alTerminarVuelo = useCallback((destino) => {
+    if (destino === "pantalla") setRutaRevelada(rutaActual.current);
+  }, []);
 
   useEffect(() => {
     if (!seccion) {
@@ -100,11 +116,13 @@ function Layout({ children, tema, alCambiarTema }) {
             <EscenaRincon
               seccion={seccion}
               pausada={escenaPausada}
+              noche={tema === "dark"}
               saludando={seccionBajoPuntero === "personaje"}
               alElegir={elegir}
               alPasarSeccion={setSeccionBajoPuntero}
               alProgreso={setProgreso}
               alRectPantalla={setRect}
+              alTerminarVuelo={alTerminarVuelo}
             />
           </Suspense>
         </LimiteDeError>
@@ -116,7 +134,12 @@ function Layout({ children, tema, alCambiarTema }) {
           />
         )}
         {seccion ? (
-          <div className={desdeRincon ? "entrada-con-vuelo" : undefined} style={estiloEntrada}>
+          <div
+            className={
+              desdeRincon ? `entrada-con-vuelo ${revelado ? "revelar" : "esperando"}` : undefined
+            }
+            style={estiloEntrada}
+          >
             {children}
           </div>
         ) : (
