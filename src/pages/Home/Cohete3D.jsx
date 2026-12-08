@@ -3,7 +3,7 @@ import { useRef } from "react";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 
-const RUTA_MODELO = `${import.meta.env.BASE_URL}assets/models/cohete-v4.glb`;
+const RUTA_MODELO = new URL("../../assets/models/cohete-v4.glb", import.meta.url).href;
 const CENTRO_Y = 0.059;
 const VELOCIDAD_GIRO = 0.4;
 const AMPLITUD_FLOTE = 0.012;

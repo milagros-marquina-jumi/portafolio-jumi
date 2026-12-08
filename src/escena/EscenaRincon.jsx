@@ -6,10 +6,9 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import Personaje from "./Personaje";
 
-const BASE = import.meta.env.BASE_URL;
-const RUTA_RINCON = `${BASE}assets/models/rincon.glb`;
-const RUTA_PERSONAJE = `${BASE}assets/models/personaje.glb`;
-const RUTA_COHETE = `${BASE}assets/models/cohete-v4.glb`;
+const RUTA_RINCON = new URL("../assets/models/rincon.glb", import.meta.url).href;
+const RUTA_PERSONAJE = new URL("../assets/models/personaje.glb", import.meta.url).href;
+const RUTA_COHETE = new URL("../assets/models/cohete-v4.glb", import.meta.url).href;
 const ARCHIVOS = [RUTA_RINCON, RUTA_PERSONAJE, RUTA_COHETE];
 const FOV_HORIZONTAL_BASE = 39.6;
 const ASPECTO_BASE = 16 / 9;
@@ -20,6 +19,13 @@ const SUAVIDAD_PARALAJE = 2.5;
 const ESCALA_COHETE = 0.92;
 const DESDE_PANTALLA = new Vector3(0.8, 0.45, -0.45);
 const ARRIBA = new Vector3(0, 1, 0);
+const OBJETIVO_PANORAMICA = new Vector3(-0.25, 0.35, -0.55);
+const DISTANCIA_PANORAMICA = 1.75;
+const ACERCAMIENTO_INICIAL = 0.12;
+const SENSIBILIDAD_RUEDA = 0.0011;
+const SENSIBILIDAD_ARRASTRE = 0.0035;
+const ORBITA_MAX = 0.55;
+const SUAVIDAD_CAMARA = 3;
 
 const progresoArchivos = new Map();
 
@@ -100,12 +106,62 @@ function fovVertical(aspecto) {
   return MathUtils.radToDeg(Math.max(paraAncho, paraAlto));
 }
 
+function poseInicio(principal, acercamiento, orbita) {
+  const objetivoLejano = principal.objetivo.clone().add(OBJETIVO_PANORAMICA);
+  const posicionLejana = objetivoLejano
+    .clone()
+    .add(principal.posicion.clone().sub(principal.objetivo).multiplyScalar(DISTANCIA_PANORAMICA));
+  const objetivo = objetivoLejano.lerp(principal.objetivo, acercamiento);
+  const posicion = posicionLejana.lerp(principal.posicion, acercamiento);
+  const brazo = posicion.sub(objetivo).applyAxisAngle(ARRIBA, orbita);
+  return { posicion: objetivo.clone().add(brazo), objetivo };
+}
+
+function useControlInicio(activo, lienzo) {
+  const control = useRef({ acercamiento: ACERCAMIENTO_INICIAL, orbita: 0, arrastre: null });
+
+  useEffect(() => {
+    if (!activo) return undefined;
+    const alRueda = (evento) => {
+      const c = control.current;
+      c.acercamiento = MathUtils.clamp(c.acercamiento + evento.deltaY * SENSIBILIDAD_RUEDA, 0, 1);
+    };
+    const alBajar = (evento) => {
+      control.current.arrastre = { x: evento.clientX, orbita: control.current.orbita };
+    };
+    const alMover = (evento) => {
+      const arrastre = control.current.arrastre;
+      if (!arrastre) return;
+      const giro = (evento.clientX - arrastre.x) * SENSIBILIDAD_ARRASTRE;
+      control.current.orbita = MathUtils.clamp(arrastre.orbita - giro, -ORBITA_MAX, ORBITA_MAX);
+    };
+    const alSoltar = () => {
+      control.current.arrastre = null;
+    };
+    window.addEventListener("wheel", alRueda, { passive: true });
+    lienzo.addEventListener("pointerdown", alBajar);
+    window.addEventListener("pointermove", alMover);
+    window.addEventListener("pointerup", alSoltar);
+    return () => {
+      window.removeEventListener("wheel", alRueda);
+      lienzo.removeEventListener("pointerdown", alBajar);
+      window.removeEventListener("pointermove", alMover);
+      window.removeEventListener("pointerup", alSoltar);
+    };
+  }, [activo, lienzo]);
+
+  return control;
+}
+
 function CamaraGuiada({ principal, pantalla, seccion, alRectPantalla }) {
-  const { camera: camara, size: tamano } = useThree();
+  const { camera: camara, size: tamano, gl } = useThree();
   const posicionBase = useRef(new Vector3());
   const objetivoBase = useRef(new Vector3());
   const puntero = useRef({ x: 0, y: 0 });
+  const suave = useRef({ acercamiento: ACERCAMIENTO_INICIAL, orbita: 0 });
   const primeraVez = useRef(true);
+  const vueloActivo = useRef(false);
+  const control = useControlInicio(!seccion, gl.domElement);
   const derecha = useMemo(() => new Vector3(), []);
   const arribaLocal = useMemo(() => new Vector3(), []);
   const direccion = useMemo(() => new Vector3(), []);
@@ -115,8 +171,11 @@ function CamaraGuiada({ principal, pantalla, seccion, alRectPantalla }) {
     camara.near = 0.02;
     camara.far = 60;
     camara.updateProjectionMatrix();
-    const destino = seccion && pantalla ? posePantalla(pantalla) : principal;
-    if (!destino) return undefined;
+    if (!principal) return undefined;
+    const destino =
+      seccion && pantalla
+        ? posePantalla(pantalla)
+        : poseInicio(principal, suave.current.acercamiento, suave.current.orbita);
     if (seccion && pantalla) alRectPantalla?.(rectPantalla(pantalla, camara, destino, tamano));
 
     if (primeraVez.current) {
@@ -129,6 +188,7 @@ function CamaraGuiada({ principal, pantalla, seccion, alRectPantalla }) {
     const posicionInicial = posicionBase.current.clone();
     const objetivoInicial = objetivoBase.current.clone();
     const progreso = { valor: 0 };
+    vueloActivo.current = true;
     const vuelo = gsap.to(progreso, {
       valor: 1,
       duration: DURACION_VUELO,
@@ -139,12 +199,28 @@ function CamaraGuiada({ principal, pantalla, seccion, alRectPantalla }) {
         posicionBase.current.y += Math.sin(Math.PI * p) * ALTURA_ARCO;
         objetivoBase.current.lerpVectors(objetivoInicial, destino.objetivo, p);
       },
+      onComplete: () => {
+        vueloActivo.current = false;
+      },
     });
-    return () => vuelo.kill();
+    return () => {
+      vuelo.kill();
+      vueloActivo.current = false;
+    };
   }, [principal, pantalla, seccion, camara, tamano, alRectPantalla]);
 
   useFrame((estado, delta) => {
     const factor = Math.min(1, delta * SUAVIDAD_PARALAJE);
+    if (!seccion && !vueloActivo.current && principal) {
+      const s = suave.current;
+      const objetivo = control.current;
+      const pasoCamara = Math.min(1, delta * SUAVIDAD_CAMARA);
+      s.acercamiento += (objetivo.acercamiento - s.acercamiento) * pasoCamara;
+      s.orbita += (objetivo.orbita - s.orbita) * pasoCamara;
+      const pose = poseInicio(principal, s.acercamiento, s.orbita);
+      posicionBase.current.copy(pose.posicion);
+      objetivoBase.current.copy(pose.objetivo);
+    }
     const intensidad = seccion ? 0.15 : 1;
     puntero.current.x += (estado.pointer.x * intensidad - puntero.current.x) * factor;
     puntero.current.y += (estado.pointer.y * intensidad - puntero.current.y) * factor;

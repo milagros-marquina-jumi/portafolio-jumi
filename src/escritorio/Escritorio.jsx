@@ -1,28 +1,61 @@
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
-import Logo from "/assets/img/logo.png";
+import Avatar from "/assets/img/bienvenida-mila.webp";
+import IconoGithub from "/assets/svg/github.svg";
+import IconoLinkedin from "/assets/svg/linkedin.svg";
+import IconoWhatsapp from "/assets/svg/whatsapp.svg";
+import FondoEscritorio from "../assets/img/fondo-escritorio.webp";
 import { useTema } from "../components/TemaContexto";
+import { getAllProjects } from "../data/projects";
 import { useEscenaActiva } from "../escena/EscenaContexto";
 import { useHoraLima } from "../utils/horaLima";
 import AppTerminal from "./apps/AppTerminal";
 import {
-  IconoArchivo,
+  IconoBateria,
   IconoCarpeta,
   IconoCerrar,
   IconoCorreo,
+  IconoCuadricula,
+  IconoEditor,
+  IconoLuna,
+  IconoMaximizar,
+  IconoMinimizar,
   IconoPdf,
-  IconoRincon,
+  IconoSol,
   IconoTerminal,
+  IconoVolumen,
+  IconoWifi,
 } from "./Iconos";
 import "./escritorio.css";
 
 const RUTA_CV = `${import.meta.env.BASE_URL}docs/Milagros_Julisa_Marquina_Mora_CV.pdf`;
 
 const APLICACIONES = [
-  { id: "proyectos", ruta: "/projects", Icono: IconoCarpeta },
-  { id: "sobre-mi", ruta: "/about-me", Icono: IconoArchivo },
-  { id: "correo", ruta: "/contact", Icono: IconoCorreo },
+  { id: "proyectos", ruta: "/projects", Icono: IconoCarpeta, color: "#e7a83b" },
+  { id: "sobre-mi", ruta: "/about-me", Icono: IconoEditor, color: "#8bb83f" },
+  { id: "correo", ruta: "/contact", Icono: IconoCorreo, color: "#3d8bd9" },
+];
+
+const REDES = [
+  {
+    nombre: "GitHub",
+    href: "https://github.com/milagros-marquina-jumi",
+    icono: IconoGithub,
+    color: "#24292f",
+  },
+  {
+    nombre: "LinkedIn",
+    href: "https://www.linkedin.com/in/milagros-marquina-jumi/",
+    icono: IconoLinkedin,
+    color: "#0a66c2",
+  },
+  {
+    nombre: "WhatsApp",
+    href: "https://api.whatsapp.com/send?phone=51950135713&text=Hola%20Milagros!",
+    icono: IconoWhatsapp,
+    color: "#1fae55",
+  },
 ];
 
 function aplicacionDeRuta(ruta) {
@@ -30,6 +63,40 @@ function aplicacionDeRuta(ruta) {
   if (ruta.startsWith("/about-me")) return "sobre-mi";
   if (ruta.startsWith("/contact")) return "correo";
   return null;
+}
+
+function fechaLima(idioma) {
+  return new Intl.DateTimeFormat(idioma === "en" ? "en-US" : "es-PE", {
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+    timeZone: "America/Lima",
+  }).format(new Date());
+}
+
+function BotonesVentana({ t, alMinimizar, alMaximizar, alCerrar }) {
+  return (
+    <div className="ventana-botones">
+      {alMinimizar ? (
+        <button type="button" onClick={alMinimizar} aria-label={t("escritorio.minimizar")}>
+          <IconoMinimizar tamano={14} />
+        </button>
+      ) : null}
+      {alMaximizar ? (
+        <button type="button" onClick={alMaximizar} aria-label={t("escritorio.maximizar")}>
+          <IconoMaximizar tamano={14} />
+        </button>
+      ) : null}
+      <button
+        type="button"
+        className="cerrar"
+        onClick={alCerrar}
+        aria-label={t("escritorio.cerrar")}
+      >
+        <IconoCerrar tamano={14} />
+      </button>
+    </div>
+  );
 }
 
 function Escritorio() {
@@ -40,18 +107,48 @@ function Escritorio() {
   const { tema, cambiarTema } = useTema();
   const hora = useHoraLima();
   const [terminalAbierta, setTerminalAbierta] = useState(false);
+  const [minimizada, setMinimizada] = useState(false);
+  const [maximizada, setMaximizada] = useState(false);
+  const [actividades, setActividades] = useState(false);
   const activa = aplicacionDeRuta(ruta);
   const idioma = i18n.resolvedLanguage || i18n.language;
-  const volver = () => navegar("/");
+  const proyectos = useMemo(() => getAllProjects(), []);
+  const fecha = fechaLima(idioma);
+
+  useEffect(() => {
+    if (!ruta) return;
+    setMinimizada(false);
+    setActividades(false);
+  }, [ruta]);
+
+  const abrirApp = (destino) => {
+    if (aplicacionDeRuta(destino) === activa) setMinimizada(false);
+    setActividades(false);
+  };
+
+  const claseVentana = ["ventana", "ventana-principal", maximizada ? "maximizada" : ""]
+    .join(" ")
+    .trim();
 
   return (
-    <div className={`escritorio tema-${tema}`}>
-      <header className="barra-escritorio">
+    <div
+      className={`escritorio tema-${tema}`}
+      style={{ backgroundImage: `url(${FondoEscritorio})` }}
+    >
+      <header className="barra-gnome">
         <div className="barra-izquierda">
-          <img src={Logo} alt="" className="barra-logo" />
-          <strong>Milagros Marquina</strong>
+          <button
+            type="button"
+            className={actividades ? "actividades activo" : "actividades"}
+            onClick={() => setActividades((abierto) => !abierto)}
+          >
+            {t("escritorio.actividades")}
+          </button>
           {activa ? <span className="barra-app">{t(`escritorio.app-${activa}`)}</span> : null}
         </div>
+        <time className="barra-fecha">
+          {fecha} {hora}
+        </time>
         <div className="barra-derecha">
           <fieldset className="barra-idioma">
             <legend className="sr-only">{t("escritorio.idioma")}</legend>
@@ -67,48 +164,116 @@ function Escritorio() {
               </button>
             ))}
           </fieldset>
-          {cambiarTema ? (
-            <button type="button" className="barra-boton" onClick={cambiarTema}>
-              {tema === "dark" ? t("escritorio.tema-claro") : t("escritorio.tema-oscuro")}
-            </button>
-          ) : null}
-          <span className="barra-hora">Lima {hora}</span>
+          <button
+            type="button"
+            className="barra-icono"
+            onClick={cambiarTema}
+            aria-label={tema === "dark" ? t("escritorio.tema-claro") : t("escritorio.tema-oscuro")}
+          >
+            {tema === "dark" ? <IconoSol tamano={16} /> : <IconoLuna tamano={16} />}
+          </button>
+          <span className="barra-sistema" aria-hidden="true">
+            <IconoWifi tamano={16} />
+            <IconoVolumen tamano={16} />
+            <IconoBateria tamano={18} />
+          </span>
           <Link to="/" className="barra-volver">
-            <IconoRincon tamano={16} />
             {escenaActiva ? t("escena.volver") : t("escritorio.inicio")}
           </Link>
         </div>
       </header>
 
-      <nav className="iconos-escritorio" aria-label={t("escritorio.iconos")}>
-        {APLICACIONES.map(({ id, ruta: destino, Icono }) => (
-          <NavLink key={id} to={destino} className="icono-escritorio">
-            <Icono tamano={34} />
-            <span>{t(`escritorio.icono-${id}`)}</span>
+      <nav className="dock-lateral" aria-label={t("escritorio.dock")}>
+        <Link to="/" className="dock-app dock-avatar" title={t("escena.volver")}>
+          <img src={Avatar} alt="" />
+        </Link>
+        {APLICACIONES.map(({ id, ruta: destino, Icono, color }) => (
+          <NavLink
+            key={id}
+            to={destino}
+            className="dock-app"
+            title={t(`escritorio.app-${id}`)}
+            style={{ "--color-app": color }}
+            onClick={() => abrirApp(destino)}
+          >
+            <Icono tamano={24} />
           </NavLink>
         ))}
-        <button type="button" className="icono-escritorio" onClick={() => setTerminalAbierta(true)}>
-          <IconoTerminal tamano={34} />
-          <span>{t("escritorio.icono-terminal")}</span>
+        <button
+          type="button"
+          className={terminalAbierta ? "dock-app active" : "dock-app"}
+          title={t("escritorio.app-terminal")}
+          style={{ "--color-app": "#2d2b29" }}
+          onClick={() => setTerminalAbierta((abierta) => !abierta)}
+        >
+          <IconoTerminal tamano={24} />
         </button>
-        <a className="icono-escritorio" href={RUTA_CV} target="_blank" rel="noopener noreferrer">
-          <IconoPdf tamano={34} />
-          <span>{t("escritorio.icono-cv")}</span>
+        <a
+          className="dock-app"
+          href={RUTA_CV}
+          target="_blank"
+          rel="noopener noreferrer"
+          title={t("escritorio.icono-cv")}
+          style={{ "--color-app": "#c9503e" }}
+        >
+          <IconoPdf tamano={24} />
         </a>
+        <span className="dock-separador" />
+        {REDES.map(({ nombre, href, icono, color }) => (
+          <a
+            key={nombre}
+            className="dock-app dock-red"
+            href={href}
+            target="_blank"
+            rel="noopener noreferrer"
+            title={nombre}
+            style={{ "--color-app": color }}
+          >
+            <img src={icono} alt={nombre} />
+          </a>
+        ))}
+        <button
+          type="button"
+          className="dock-app dock-cuadricula"
+          title={t("escritorio.mostrar-aplicaciones")}
+          onClick={() => setActividades((abierto) => !abierto)}
+        >
+          <IconoCuadricula tamano={22} />
+        </button>
       </nav>
 
-      {activa ? (
-        <section className="ventana ventana-principal" aria-label={t(`escritorio.app-${activa}`)}>
+      <ul className="archivos-escritorio" aria-label={t("escritorio.iconos")}>
+        {proyectos.map((p) => (
+          <li key={p.id}>
+            <Link to={`/projects/${p.type}/${p.id}`} className="archivo-escritorio">
+              <img src={p.img} alt="" loading="lazy" />
+              <span>{p.id}</span>
+            </Link>
+          </li>
+        ))}
+        <li>
+          <a
+            className="archivo-escritorio archivo-pdf"
+            href={RUTA_CV}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <IconoPdf tamano={40} />
+            <span>cv.pdf</span>
+          </a>
+        </li>
+      </ul>
+
+      {activa && !minimizada ? (
+        <section className={claseVentana} aria-label={t(`escritorio.app-${activa}`)}>
           <header className="ventana-titulo">
-            <span>{t(`escritorio.titulo-${activa}`)}</span>
-            <button
-              type="button"
-              className="ventana-cerrar"
-              onClick={volver}
-              aria-label={t("escritorio.cerrar")}
-            >
-              <IconoCerrar tamano={16} />
-            </button>
+            <span className="ventana-nombre">{t(`escritorio.titulo-${activa}`)}</span>
+            <BotonesVentana
+              t={t}
+              alMinimizar={() => setMinimizada(true)}
+              alMaximizar={() => setMaximizada((valor) => !valor)}
+              alCerrar={() => navegar("/")}
+            />
           </header>
           <div className="ventana-contenido">
             <Outlet />
@@ -119,52 +284,48 @@ function Escritorio() {
       {terminalAbierta ? (
         <section className="ventana ventana-terminal" aria-label={t("escritorio.app-terminal")}>
           <header className="ventana-titulo">
-            <span>mila@rincon: ~</span>
-            <button
-              type="button"
-              className="ventana-cerrar"
-              onClick={() => setTerminalAbierta(false)}
-              aria-label={t("escritorio.cerrar")}
-            >
-              <IconoCerrar tamano={16} />
-            </button>
+            <span className="ventana-nombre">mila@rincon: ~</span>
+            <BotonesVentana t={t} alCerrar={() => setTerminalAbierta(false)} />
           </header>
           <AppTerminal alCerrar={() => setTerminalAbierta(false)} rutaCv={RUTA_CV} />
         </section>
       ) : null}
 
-      <nav className="dock" aria-label={t("escritorio.dock")}>
-        <Link to="/" className="dock-elemento" title={t("escena.volver")}>
-          <IconoRincon />
-        </Link>
-        {APLICACIONES.map(({ id, ruta: destino, Icono }) => (
-          <NavLink
-            key={id}
-            to={destino}
-            className="dock-elemento"
-            title={t(`escritorio.app-${id}`)}
-          >
-            <Icono />
-          </NavLink>
-        ))}
-        <button
-          type="button"
-          className={terminalAbierta ? "dock-elemento active" : "dock-elemento"}
-          title={t("escritorio.app-terminal")}
-          onClick={() => setTerminalAbierta((abierta) => !abierta)}
-        >
-          <IconoTerminal />
-        </button>
-        <a
-          className="dock-elemento"
-          href={RUTA_CV}
-          target="_blank"
-          rel="noopener noreferrer"
-          title={t("escritorio.icono-cv")}
-        >
-          <IconoPdf />
-        </a>
-      </nav>
+      {actividades ? (
+        <div className="vista-actividades">
+          <ul>
+            {APLICACIONES.map(({ id, ruta: destino, Icono, color }) => (
+              <li key={id}>
+                <Link
+                  to={destino}
+                  onClick={() => abrirApp(destino)}
+                  style={{ "--color-app": color }}
+                >
+                  <span className="actividad-icono">
+                    <Icono tamano={34} />
+                  </span>
+                  {t(`escritorio.app-${id}`)}
+                </Link>
+              </li>
+            ))}
+            <li>
+              <button
+                type="button"
+                onClick={() => {
+                  setTerminalAbierta(true);
+                  setActividades(false);
+                }}
+                style={{ "--color-app": "#2d2b29" }}
+              >
+                <span className="actividad-icono">
+                  <IconoTerminal tamano={34} />
+                </span>
+                {t("escritorio.app-terminal")}
+              </button>
+            </li>
+          </ul>
+        </div>
+      ) : null}
     </div>
   );
 }

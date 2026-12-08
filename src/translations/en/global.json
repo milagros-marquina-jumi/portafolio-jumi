@@ -17,7 +17,7 @@
         "rol": "Software Architect & Full-Stack Engineer",
         "texto": "I design and build enterprise platforms end to end, with applied generative AI.",
         "estado": "Mila is coding",
-        "pista": "Tap the laptop to enter my computer, or say hi to Mila",
+        "pista": "Scroll to get closer, drag to look around and tap the laptop to come in",
         "volver": "Back to my corner",
         "etiqueta-proyectos": "My projects",
         "etiqueta-sobre-mi": "Who I am",
@@ -32,6 +32,10 @@
         "entrar": "Enter"
     },
     "escritorio": {
+        "actividades": "Activities",
+        "minimizar": "Minimize",
+        "maximizar": "Maximize",
+        "mostrar-aplicaciones": "Show applications",
         "app-proyectos": "Projects",
         "app-sobre-mi": "About me",
         "app-correo": "Mail",
