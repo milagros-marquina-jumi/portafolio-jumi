@@ -1768,12 +1768,33 @@ body:has(.escritorio) .mode-language {
     display: none;
   }
 
-  .ventana,
+  .ventana {
+    top: auto;
+    bottom: 84px;
+    left: 10px;
+    width: calc(100% - 20px);
+    height: auto;
+    max-height: min(calc(100% - 28px - 84px - 14px), 72%);
+    border-radius: 14px;
+  }
+
+  .correo-cuerpo {
+    flex: none;
+    height: 110px;
+    min-height: 0;
+  }
+
+  .ventana-terminal {
+    height: min(340px, calc(100% - 28px - 84px - 14px));
+  }
+
   .ventana.maximizada {
     top: 28px;
+    bottom: auto;
     left: 0;
     width: 100%;
     height: calc(100% - 28px - 74px);
+    max-height: none;
     border-radius: 0;
   }
 
@@ -1900,7 +1921,11 @@ body:has(.escritorio) .mode-language {
   }
 
   .perfil-figura {
-    height: 170px;
+    height: 120px;
+  }
+
+  .perfil-lateral {
+    padding: 14px 16px;
   }
 
   .grupos-habilidades {
