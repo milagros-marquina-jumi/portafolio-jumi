@@ -11,6 +11,19 @@
         "description": "Diseño y construyo plataformas enterprise de punta a punta: microfrontends con Angular y React, microservicios con Java y Node.js, arquitectura hexagonal y event-driven, e IA generativa aplicada con RAG y agentes.",
         "btn-see-more": "Ver más"
     },
+    "escena": {
+        "menu": "Menú del portafolio",
+        "portafolio": "Portafolio",
+        "rol": "Software Architect & Full-Stack Engineer",
+        "texto": "Diseño y construyo plataformas enterprise de punta a punta, con IA generativa aplicada.",
+        "estado": "Mila está programando",
+        "pista": "Toca la laptop, el cohete, la taza o la ventana",
+        "volver": "Volver al rincón",
+        "etiqueta-proyectos": "Mis proyectos",
+        "etiqueta-sobre-mi": "Quién soy",
+        "etiqueta-contacto": "Escríbeme",
+        "etiqueta-tema": "Día / noche"
+    },
     "projects-page": {
         "title": "Proyectos",
         "type": "Móvil",

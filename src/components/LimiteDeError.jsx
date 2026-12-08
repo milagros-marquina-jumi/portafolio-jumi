@@ -13,6 +13,7 @@ class LimiteDeError extends Component {
 
   componentDidCatch(error) {
     logger.error(`${this.props.nombre ?? "Componente"} falló, se muestra la alternativa`, error);
+    this.props.alFallar?.();
   }
 
   render() {

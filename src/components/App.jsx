@@ -59,7 +59,7 @@ function App() {
           </div>
         </div>
         <BrowserRouter basename={import.meta.env.BASE_URL}>
-          <Layout>
+          <Layout alCambiarTema={toggleTheme}>
             <Routes>
               <Route path="*" element={<NotFoundPage />} />
               <Route exact path="/" element={<HomePage />} />

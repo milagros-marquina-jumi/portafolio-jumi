@@ -5,14 +5,18 @@ import DevRocket from "/assets/img/rocket.webp";
 import "./home.css";
 import { useTranslation } from "react-i18next";
 import LimiteDeError from "../../components/LimiteDeError";
+import { useEscenaActiva } from "../../escena/EscenaContexto";
 import { puedeMostrar3D } from "../../utils/soporte3D";
 
 const Cohete3D = lazy(() => import("./Cohete3D"));
 
 function Home() {
   const [t] = useTranslation("global");
-  const [mostrar3D] = useState(puedeMostrar3D);
+  const escenaActiva = useEscenaActiva();
+  const [mostrar3D] = useState(() => !escenaActiva && puedeMostrar3D());
   const coheteImagen = <img src={DevRocket} alt="Rocket" />;
+
+  if (escenaActiva) return null;
 
   return (
     <main className="hero section-page">

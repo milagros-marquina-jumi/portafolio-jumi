@@ -11,6 +11,19 @@
         "description": "I design and build enterprise platforms end to end: microfrontends with Angular and React, microservices with Java and Node.js, hexagonal and event-driven architecture, and applied generative AI with RAG and agents.",
         "btn-see-more": "See more"
     },
+    "escena": {
+        "menu": "Portfolio menu",
+        "portafolio": "Portfolio",
+        "rol": "Software Architect & Full-Stack Engineer",
+        "texto": "I design and build enterprise platforms end to end, with applied generative AI.",
+        "estado": "Mila is coding",
+        "pista": "Tap the laptop, the rocket, the mug or the window",
+        "volver": "Back to my corner",
+        "etiqueta-proyectos": "My projects",
+        "etiqueta-sobre-mi": "Who I am",
+        "etiqueta-contacto": "Write to me",
+        "etiqueta-tema": "Day / night"
+    },
     "projects-page": {
         "title": "Projects",
         "type": "Mobile",
