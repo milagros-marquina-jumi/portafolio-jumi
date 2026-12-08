@@ -41,7 +41,14 @@ const SENSIBILIDAD_RUEDA = 0.0009;
 const SENSIBILIDAD_ARRASTRE = 0.0035;
 const SENSIBILIDAD_PELLIZCO = 0.004;
 const SENSIBILIDAD_VERTICAL = 0.0025;
-const ORBITA_MAX = 0.55;
+const ORBITA_MIN = -0.72;
+const ORBITA_MAX = 0.72;
+const INCLINACION_MIN = -0.1;
+const INCLINACION_MAX = 0.3;
+const SENSIBILIDAD_INCLINACION = 0.002;
+const FRENADO_INERCIA = 3.2;
+const ESPERA_DERIVA = 5;
+const AMPLITUD_DERIVA = 0.09;
 const SUAVIDAD_CAMARA = 3;
 const ARRASTRE_MAXIMO_CLIC = 8;
 const EXPOSICION = 0.96;
@@ -144,7 +151,7 @@ function encuadreDe(tamano) {
   return tamano.width / tamano.height < 0.85 ? ENCUADRES.vertical : ENCUADRES.ancho;
 }
 
-function poseInicio(principal, encuadre, acercamiento, orbita) {
+function poseInicio(principal, encuadre, acercamiento, orbita, inclinacion = 0) {
   const brazoBase = principal.posicion.clone().sub(principal.objetivo);
   const objetivoLejano = principal.objetivo.clone().add(encuadre.objetivoLejano);
   const posicionLejana = objetivoLejano
@@ -155,6 +162,9 @@ function poseInicio(principal, encuadre, acercamiento, orbita) {
   const objetivo = objetivoLejano.lerp(objetivoCerca, acercamiento);
   const posicion = posicionLejana.lerp(posicionCerca, acercamiento);
   const brazo = posicion.sub(objetivo).applyAxisAngle(ARRIBA, orbita);
+  if (inclinacion) {
+    brazo.applyAxisAngle(new Vector3().crossVectors(brazo, ARRIBA).normalize(), inclinacion);
+  }
   return { posicion: objetivo.clone().add(brazo), objetivo };
 }
 
@@ -162,8 +172,23 @@ function limitarAcercamiento(valor) {
   return MathUtils.clamp(valor, 0, 1);
 }
 
+function limitarOrbita(valor) {
+  return MathUtils.clamp(valor, ORBITA_MIN, ORBITA_MAX);
+}
+
+function ahoraEnSegundos() {
+  return performance.now() / 1000;
+}
+
 function useControlInicio(activo, lienzo) {
-  const control = useRef({ acercamiento: ACERCAMIENTO_INICIAL, orbita: 0 });
+  const control = useRef({
+    acercamiento: ACERCAMIENTO_INICIAL,
+    orbita: 0,
+    inclinacion: 0,
+    inercia: 0,
+    arrastrando: false,
+    ultimaInteraccion: 0,
+  });
 
   useEffect(() => {
     if (!activo) return undefined;
@@ -177,19 +202,28 @@ function useControlInicio(activo, lienzo) {
 
     const iniciarGesto = () => {
       const c = control.current;
+      c.arrastrando = punteros.size > 0;
       if (punteros.size >= 2) {
         gesto = { tipo: "pellizco", distancia: distanciaDedos(), acercamiento: c.acercamiento };
         return;
       }
       const [puntero] = [...punteros.values()];
       gesto = puntero
-        ? { tipo: "arrastre", ...puntero, orbita: c.orbita, acercamiento: c.acercamiento }
+        ? {
+            tipo: "arrastre",
+            ...puntero,
+            orbita: c.orbita,
+            acercamiento: c.acercamiento,
+            inclinacion: c.inclinacion,
+            tiempo: ahoraEnSegundos(),
+          }
         : null;
     };
 
     const alRueda = (evento) => {
       const c = control.current;
       c.acercamiento = limitarAcercamiento(c.acercamiento + evento.deltaY * SENSIBILIDAD_RUEDA);
+      c.ultimaInteraccion = ahoraEnSegundos();
     };
 
     const alBajar = (evento) => {
@@ -198,7 +232,31 @@ function useControlInicio(activo, lienzo) {
         y: evento.clientY,
         tactil: evento.pointerType !== "mouse",
       });
+      control.current.inercia = 0;
+      control.current.ultimaInteraccion = ahoraEnSegundos();
       iniciarGesto();
+    };
+
+    const moverArrastre = (puntero) => {
+      const c = control.current;
+      const ahora = ahoraEnSegundos();
+      const nueva = limitarOrbita(gesto.orbita - (puntero.x - gesto.x) * SENSIBILIDAD_ARRASTRE);
+      const instante = (nueva - c.orbita) / Math.max(0.008, ahora - gesto.tiempo);
+      c.inercia += (instante - c.inercia) * 0.5;
+      c.orbita = nueva;
+      c.ultimaInteraccion = ahora;
+      gesto.tiempo = ahora;
+      if (gesto.tactil) {
+        c.acercamiento = limitarAcercamiento(
+          gesto.acercamiento - (puntero.y - gesto.y) * SENSIBILIDAD_VERTICAL
+        );
+        return;
+      }
+      c.inclinacion = MathUtils.clamp(
+        gesto.inclinacion + (puntero.y - gesto.y) * SENSIBILIDAD_INCLINACION,
+        INCLINACION_MIN,
+        INCLINACION_MAX
+      );
     };
 
     const alMover = (evento) => {
@@ -211,23 +269,16 @@ function useControlInicio(activo, lienzo) {
         c.acercamiento = limitarAcercamiento(
           gesto.acercamiento + (distanciaDedos() - gesto.distancia) * SENSIBILIDAD_PELLIZCO
         );
+        c.ultimaInteraccion = ahoraEnSegundos();
         return;
       }
-      if (gesto.tipo !== "arrastre") return;
-      c.orbita = MathUtils.clamp(
-        gesto.orbita - (puntero.x - gesto.x) * SENSIBILIDAD_ARRASTRE,
-        -ORBITA_MAX,
-        ORBITA_MAX
-      );
-      if (gesto.tactil) {
-        c.acercamiento = limitarAcercamiento(
-          gesto.acercamiento - (puntero.y - gesto.y) * SENSIBILIDAD_VERTICAL
-        );
-      }
+      if (gesto.tipo === "arrastre") moverArrastre(puntero);
     };
 
     const alSoltar = (evento) => {
       if (!punteros.delete(evento.pointerId)) return;
+      const c = control.current;
+      if (gesto?.tipo === "arrastre" && ahoraEnSegundos() - gesto.tiempo > 0.09) c.inercia = 0;
       iniciarGesto();
     };
 
@@ -248,12 +299,61 @@ function useControlInicio(activo, lienzo) {
   return control;
 }
 
+function avanzarControl(c, s, delta, tiempo) {
+  if (!c.arrastrando && Math.abs(c.inercia) > 0.001) {
+    c.orbita = limitarOrbita(c.orbita + c.inercia * delta);
+    c.inercia *= Math.exp(-delta * FRENADO_INERCIA);
+  }
+  const quieto = ahoraEnSegundos() - c.ultimaInteraccion > ESPERA_DERIVA;
+  const deriva = quieto ? Math.sin(tiempo * 0.16) * AMPLITUD_DERIVA : 0;
+  const paso = Math.min(1, delta * SUAVIDAD_CAMARA);
+  s.acercamiento += (c.acercamiento - s.acercamiento) * paso;
+  s.orbita += (c.orbita - s.orbita) * paso;
+  s.inclinacion += (c.inclinacion - s.inclinacion) * paso;
+  s.deriva += (deriva - s.deriva) * Math.min(1, delta * 0.7);
+}
+
+function RendimientoAdaptativo() {
+  const { gl, setDpr } = useThree();
+  const muestra = useRef({ tiempo: 0, cuadros: 0, nivel: 0 });
+
+  useFrame((_, delta) => {
+    const m = muestra.current;
+    if (document.visibilityState !== "visible" || delta > 0.25) {
+      m.tiempo = 0;
+      m.cuadros = 0;
+      return;
+    }
+    m.tiempo += delta;
+    m.cuadros += 1;
+    if (m.tiempo < 3) return;
+    const fps = m.cuadros / m.tiempo;
+    m.tiempo = 0;
+    m.cuadros = 0;
+    if (fps < 42 && m.nivel === 0) {
+      setDpr(1);
+      m.nivel = 1;
+    } else if (fps < 30 && m.nivel === 1) {
+      gl.shadowMap.autoUpdate = false;
+      gl.shadowMap.needsUpdate = true;
+      m.nivel = 2;
+    }
+  });
+
+  return null;
+}
+
 function CamaraGuiada({ principal, pantalla, seccion, alRectPantalla, alTerminarVuelo }) {
   const { camera: camara, size: tamano, gl } = useThree();
   const posicionBase = useRef(new Vector3());
   const objetivoBase = useRef(new Vector3());
   const puntero = useRef({ x: 0, y: 0 });
-  const suave = useRef({ acercamiento: ACERCAMIENTO_INICIAL, orbita: 0 });
+  const suave = useRef({
+    acercamiento: ACERCAMIENTO_INICIAL,
+    orbita: 0,
+    inclinacion: 0,
+    deriva: 0,
+  });
   const primeraVez = useRef(true);
   const vueloActivo = useRef(false);
   const ultimoRect = useRef(null);
@@ -280,7 +380,8 @@ function CamaraGuiada({ principal, pantalla, seccion, alRectPantalla, alTerminar
             principal,
             encuadreDe(tamano),
             suave.current.acercamiento,
-            suave.current.orbita
+            suave.current.orbita + suave.current.deriva,
+            suave.current.inclinacion
           );
 
     if (primeraVez.current) {
@@ -332,11 +433,14 @@ function CamaraGuiada({ principal, pantalla, seccion, alRectPantalla, alTerminar
         objetivoBase.current.copy(pose.objetivo);
       } else {
         const s = suave.current;
-        const objetivo = control.current;
-        const pasoCamara = Math.min(1, delta * SUAVIDAD_CAMARA);
-        s.acercamiento += (objetivo.acercamiento - s.acercamiento) * pasoCamara;
-        s.orbita += (objetivo.orbita - s.orbita) * pasoCamara;
-        const pose = poseInicio(principal, encuadreDe(tamano), s.acercamiento, s.orbita);
+        avanzarControl(control.current, s, delta, estado.clock.elapsedTime);
+        const pose = poseInicio(
+          principal,
+          encuadreDe(tamano),
+          s.acercamiento,
+          s.orbita + s.deriva,
+          s.inclinacion
+        );
         posicionBase.current.copy(pose.posicion);
         objetivoBase.current.copy(pose.objetivo);
       }
@@ -549,6 +653,7 @@ function EscenaRincon({
         gl.toneMappingExposure = EXPOSICION;
       }}
     >
+      <RendimientoAdaptativo />
       <Rincon
         seccion={seccion}
         noche={noche}

@@ -4,12 +4,13 @@ const MARGEN = 12;
 const PREFIJO_PROYECTO = "proyecto:";
 
 const MEDIDAS = {
-  proyectos: { ancho: 940, alto: 600, dx: -80, dy: 0 },
-  "sobre-mi": { ancho: 900, alto: 590, dx: -10, dy: 22 },
-  correo: { ancho: 820, alto: 600, dx: 40, dy: 12 },
-  terminal: { ancho: 600, alto: 360, dx: 200, dy: 150 },
-  proyecto: { ancho: 900, alto: 610, dx: 20, dy: 34 },
+  proyectos: { ancho: 960, alto: 600 },
+  "sobre-mi": { ancho: 920, alto: 600 },
+  correo: { ancho: 840, alto: 600 },
+  terminal: { ancho: 620, alto: 380 },
+  proyecto: { ancho: 940, alto: 520 },
 };
+const PASO_CASCADA = 26;
 
 function limitar(valor, minimo, maximo) {
   return Math.min(Math.max(valor, minimo), Math.max(minimo, maximo));
@@ -64,14 +65,10 @@ export function geometriaInicial(id, abiertas) {
   const altoVista = window.innerHeight;
   const ancho = Math.min(medidas.ancho, anchoVista - 2 * MARGEN);
   const alto = Math.min(medidas.alto, altoVista - ALTO_BARRA - RESERVA_DOCK);
-  const cascada = (abiertas % 4) * 24;
-  const x = limitar(
-    (anchoVista - ancho) / 2 + medidas.dx + cascada - 40,
-    MARGEN,
-    anchoVista - ancho - MARGEN
-  );
+  const cascada = (abiertas % 4) * PASO_CASCADA;
+  const x = limitar((anchoVista - ancho) / 2 + cascada, MARGEN, anchoVista - ancho - MARGEN);
   const y = limitar(
-    ALTO_BARRA + (altoVista - ALTO_BARRA - RESERVA_DOCK - alto) / 2 + medidas.dy + cascada,
+    ALTO_BARRA + (altoVista - ALTO_BARRA - RESERVA_DOCK - alto) / 2 + cascada * 0.6,
     ALTO_BARRA + 8,
     altoVista - RESERVA_DOCK - alto
   );

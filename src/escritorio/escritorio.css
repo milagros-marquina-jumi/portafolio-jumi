@@ -1007,9 +1007,13 @@ body:has(.escritorio) .mode-language {
   display: grid;
   flex: 1;
   grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
-  align-items: start;
-  gap: 26px;
-  padding: 8px 26px 26px;
+  align-content: center;
+  align-items: center;
+  gap: 28px;
+  width: 100%;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 12px 32px 32px;
   overflow-y: auto;
 }
 
