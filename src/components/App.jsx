@@ -1,32 +1,31 @@
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 import styled, { ThemeProvider } from "styled-components";
 import lightMode from "/assets/img/light-mode.png";
 import { darkTheme, GlobalTheme, lightTheme } from "../assets/styles/theme";
-import AboutMePage from "../pages/AboutMe/AboutMePage";
-import ContactPage from "../pages/Contact/ContactPage";
+import AppCorreo from "../escritorio/apps/AppCorreo";
+import AppProyectos from "../escritorio/apps/AppProyectos";
+import AppSobreMi from "../escritorio/apps/AppSobreMi";
+import Escritorio from "../escritorio/Escritorio";
 import HomePage from "../pages/Home/HomePage";
 import NotFoundPage from "../pages/NotFound/NotFoundPage";
-import { ProjectDetailsPage } from "../pages/Projects/ProjectDetails/ProjectDetailsPage";
-import ProjectsPage from "../pages/Projects/ProjectsPage";
-import { ProjectTypePage } from "../pages/Projects/ProjectType/ProjectTypePage";
 import IntroAnimada from "./IntroAnimada";
 import Layout from "./Layout";
 
 const StyledApp = styled.div``;
 
 function App() {
-  const [theme, setTheme] = useState("light");
+  const [theme, setTheme] = useState("dark");
   const [, i18n] = useTranslation("global");
 
-  const toggleTheme = () => {
-    theme === "light" ? setTheme("dark") : setTheme("light");
-  };
+  const toggleTheme = useCallback(() => {
+    setTheme((actual) => (actual === "dark" ? "light" : "dark"));
+  }, []);
   const idioma = i18n.resolvedLanguage || i18n.language;
 
   return (
-    <ThemeProvider theme={theme === "dark" ? lightTheme : darkTheme}>
+    <ThemeProvider theme={theme === "dark" ? darkTheme : lightTheme}>
       <GlobalTheme />
       <StyledApp>
         <IntroAnimada />
@@ -35,7 +34,7 @@ function App() {
             type="button"
             className="btn-tema noSelect cursor-pointer"
             onClick={() => toggleTheme()}
-            aria-label={theme === "light" ? "Modo oscuro" : "Modo claro"}
+            aria-label={theme === "dark" ? "Modo claro" : "Modo oscuro"}
           >
             <img src={lightMode} alt="" />
           </button>
@@ -59,19 +58,17 @@ function App() {
           </div>
         </div>
         <BrowserRouter basename={import.meta.env.BASE_URL}>
-          <Layout alCambiarTema={toggleTheme}>
+          <Layout tema={theme} alCambiarTema={toggleTheme}>
             <Routes>
               <Route path="*" element={<NotFoundPage />} />
-              <Route exact path="/" element={<HomePage />} />
-              <Route exact path="/about-me" element={<AboutMePage />} />
-              <Route exact path="/contact" element={<ContactPage />} />
-              <Route exact path="/projects" element={<ProjectsPage />} />
-              <Route exact path="/projects/:projectType" element={<ProjectTypePage />} />
-              <Route
-                exact
-                path="/projects/:projectType/:projectName"
-                element={<ProjectDetailsPage />}
-              />
+              <Route path="/" element={<HomePage />} />
+              <Route element={<Escritorio />}>
+                <Route path="/about-me" element={<AppSobreMi />} />
+                <Route path="/contact" element={<AppCorreo />} />
+                <Route path="/projects" element={<AppProyectos />} />
+                <Route path="/projects/:projectType" element={<AppProyectos />} />
+                <Route path="/projects/:projectType/:projectName" element={<AppProyectos />} />
+              </Route>
             </Routes>
           </Layout>
         </BrowserRouter>

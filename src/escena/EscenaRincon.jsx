@@ -15,7 +15,6 @@ const CAMARA_POR_SECCION = {
 };
 const FOV_HORIZONTAL_BASE = 39.6;
 const ASPECTO_BASE = 16 / 9;
-const DESPLAZAMIENTO_PANEL = 0.42;
 const DURACION_VUELO = 1.4;
 const AMPLITUD_PARALAJE = 0.045;
 const SUAVIDAD_PARALAJE = 2.5;
@@ -60,17 +59,6 @@ function fovVertical(aspecto) {
   return MathUtils.radToDeg(Math.max(paraAncho, paraAlto));
 }
 
-function poseConPanel(pose, camara, aspecto) {
-  const posicion = pose.posicion.clone();
-  const objetivo = pose.objetivo.clone();
-  const direccion = objetivo.clone().sub(posicion);
-  const distancia = direccion.length();
-  const derecha = direccion.normalize().cross(ARRIBA).normalize();
-  const mitadAncho = distancia * Math.tan(MathUtils.degToRad(camara.fov / 2)) * aspecto;
-  const desplazamiento = derecha.multiplyScalar(mitadAncho * DESPLAZAMIENTO_PANEL);
-  return { posicion: posicion.add(desplazamiento), objetivo: objetivo.add(desplazamiento) };
-}
-
 function CamaraGuiada({ poses, seccion }) {
   const { camera: camara, size: tamano } = useThree();
   const posicionBase = useRef(new Vector3());
@@ -90,7 +78,7 @@ function CamaraGuiada({ poses, seccion }) {
 
     const base = poses[seccion ?? "principal"] ?? poses.principal;
     if (!base) return undefined;
-    const destino = seccion ? poseConPanel(base, camara, aspecto) : base;
+    const destino = base;
 
     if (primeraVez.current) {
       primeraVez.current = false;
@@ -207,11 +195,12 @@ function Rincon({ seccion, alElegir, alPasarSeccion }) {
   );
 }
 
-function EscenaRincon({ seccion, alElegir, alPasarSeccion }) {
+function EscenaRincon({ seccion, pausada, alElegir, alPasarSeccion }) {
   return (
     <Canvas
       className="lienzo-escena"
       aria-hidden="true"
+      frameloop={pausada ? "never" : "always"}
       dpr={[1, 1.75]}
       gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
     >

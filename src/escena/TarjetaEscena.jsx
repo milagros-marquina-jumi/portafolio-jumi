@@ -1,28 +1,11 @@
-import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { NavLink } from "react-router-dom";
 import Logo from "/assets/img/logo.png";
-
-const FORMATO_HORA = new Intl.DateTimeFormat("es-PE", {
-  hour: "2-digit",
-  minute: "2-digit",
-  hour12: false,
-  timeZone: "America/Lima",
-});
-const INTERVALO_HORA = 30000;
-
-function horaLima() {
-  return FORMATO_HORA.format(new Date());
-}
+import { useHoraLima } from "../utils/horaLima";
 
 function TarjetaEscena() {
   const [t] = useTranslation("global");
-  const [hora, setHora] = useState(horaLima);
-
-  useEffect(() => {
-    const reloj = setInterval(() => setHora(horaLima()), INTERVALO_HORA);
-    return () => clearInterval(reloj);
-  }, []);
+  const hora = useHoraLima();
 
   return (
     <aside className="tarjeta-escena" aria-label={t("escena.menu")}>
