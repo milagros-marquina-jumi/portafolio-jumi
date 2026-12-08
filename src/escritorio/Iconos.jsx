@@ -54,16 +54,6 @@ export function IconoTerminal(props) {
   );
 }
 
-export function IconoPdf(props) {
-  return (
-    <Svg {...props}>
-      <path d="M6 3h8l4 4v13.5a.5.5 0 0 1-.5.5h-11a.5.5 0 0 1-.5-.5z" />
-      <path d="M14 3v4h4" />
-      <path d="M8.5 16.5v-4h1.3a1.2 1.2 0 0 1 0 2.4H8.5M13 12.5v4h.9a1.6 1.6 0 0 0 1.6-1.6v-.8a1.6 1.6 0 0 0-1.6-1.6z" />
-    </Svg>
-  );
-}
-
 export function IconoRincon(props) {
   return (
     <Svg {...props}>
@@ -154,6 +144,15 @@ export function IconoVolumen(props) {
   );
 }
 
+export function IconoSilencio(props) {
+  return (
+    <Svg {...props}>
+      <path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" />
+      <path d="m16 9.5 5 5M21 9.5l-5 5" />
+    </Svg>
+  );
+}
+
 export function IconoBateria(props) {
   return (
     <Svg {...props}>
@@ -236,14 +235,6 @@ export function IconoUbicacion(props) {
     <Svg {...props}>
       <path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0C18.5 15.4 12 21 12 21z" />
       <circle cx="12" cy="10" r="2.3" />
-    </Svg>
-  );
-}
-
-export function IconoDescargar(props) {
-  return (
-    <Svg {...props}>
-      <path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14" />
     </Svg>
   );
 }

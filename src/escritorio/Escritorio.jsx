@@ -9,6 +9,7 @@ import FondoNoche from "../assets/img/fondo-escritorio-noche.webp";
 import { useTema } from "../components/TemaContexto";
 import { getAllProjects } from "../data/projects";
 import { useEscenaActiva } from "../escena/EscenaContexto";
+import { useMusica } from "../escena/MusicaContexto";
 import { useHoraLima } from "../utils/horaLima";
 import AppCorreo from "./apps/AppCorreo";
 import AppProyectos from "./apps/AppProyectos";
@@ -21,11 +22,12 @@ import {
   IconoCorreo,
   IconoCuadricula,
   IconoLuna,
-  IconoPdf,
   IconoPersona,
   IconoRincon,
+  IconoSilencio,
   IconoSol,
   IconoTerminal,
+  IconoVolumen,
   IconoWifi,
 } from "./Iconos";
 import Ventana from "./Ventana";
@@ -39,8 +41,6 @@ import {
   ventanaSuperior,
 } from "./ventanasEscritorio";
 import "./escritorio.css";
-
-const RUTA_CV = `${import.meta.env.BASE_URL}docs/Milagros_Julisa_Marquina_Mora_CV.pdf`;
 
 const APLICACIONES = [
   { id: "proyectos", Icono: IconoCarpeta, color: "#e7a83b" },
@@ -208,10 +208,10 @@ function MenuMarca({ t, tema, alCambiarTema, alSalir }) {
 }
 
 function contenidoVentana(id, { carpeta, alCerrarTerminal }) {
-  if (id === "proyectos") return <AppProyectos carpeta={carpeta} rutaCv={RUTA_CV} />;
-  if (id === "sobre-mi") return <AppSobreMi rutaCv={RUTA_CV} />;
+  if (id === "proyectos") return <AppProyectos carpeta={carpeta} />;
+  if (id === "sobre-mi") return <AppSobreMi />;
   if (id === "correo") return <AppCorreo />;
-  if (id === "terminal") return <AppTerminal alCerrar={alCerrarTerminal} rutaCv={RUTA_CV} />;
+  if (id === "terminal") return <AppTerminal alCerrar={alCerrarTerminal} />;
   return <AppVistaPrevia nombre={datosVentanaProyecto(id).nombre} />;
 }
 
@@ -229,6 +229,7 @@ function Escritorio() {
   const navegar = useNavigate();
   const escenaActiva = useEscenaActiva();
   const { tema, cambiarTema } = useTema();
+  const { activa: musicaActiva, alternar: alternarMusica } = useMusica();
   const hora = useHoraLima();
   const [carpeta, setCarpeta] = useState(() => carpetaDeRuta(ruta) ?? "todos");
   const [launchpad, setLaunchpad] = useState(false);
@@ -319,6 +320,17 @@ function Escritorio() {
           >
             {tema === "dark" ? <IconoSol tamano={15} /> : <IconoLuna tamano={15} />}
           </button>
+          {alternarMusica ? (
+            <button
+              type="button"
+              className={musicaActiva ? "barra-boton activo" : "barra-boton"}
+              onClick={alternarMusica}
+              aria-pressed={musicaActiva}
+              aria-label={musicaActiva ? t("escena.musica-apagar") : t("escena.musica-encender")}
+            >
+              {musicaActiva ? <IconoVolumen tamano={15} /> : <IconoSilencio tamano={15} />}
+            </button>
+          ) : null}
           <span className="barra-sistema" aria-hidden="true">
             <IconoWifi tamano={15} />
             <IconoBateria tamano={17} />
@@ -342,17 +354,6 @@ function Escritorio() {
             </Link>
           </li>
         ))}
-        <li>
-          <a
-            className="archivo-escritorio archivo-pdf"
-            href={RUTA_CV}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <IconoPdf tamano={40} />
-            <span>cv.pdf</span>
-          </a>
-        </li>
       </ul>
 
       {ventanas.map((ventana) => (
@@ -394,19 +395,6 @@ function Escritorio() {
               </button>
             </li>
           ))}
-          <li>
-            <a
-              className="dock-app"
-              href={RUTA_CV}
-              target="_blank"
-              rel="noopener noreferrer"
-              style={{ "--color-app": "#c9503e" }}
-              aria-label={t("escritorio.icono-cv")}
-            >
-              <IconoPdf tamano={26} />
-              <span className="dock-etiqueta">{t("escritorio.icono-cv")}</span>
-            </a>
-          </li>
           <li className="dock-separador" aria-hidden="true" />
           {REDES.map(({ nombre, href, icono, color }) => (
             <li key={nombre}>

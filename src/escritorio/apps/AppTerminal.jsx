@@ -18,7 +18,7 @@ const RUTAS = {
   exit: "/",
 };
 
-function AppTerminal({ alCerrar, rutaCv }) {
+function AppTerminal({ alCerrar }) {
   const [t, i18n] = useTranslation("global");
   const navegar = useNavigate();
   const { cambiarTema } = useTema();
@@ -44,11 +44,6 @@ function AppTerminal({ alCerrar, rutaCv }) {
     return [`ok: ${codigo}`];
   };
 
-  const abrirCv = () => {
-    window.open(rutaCv, "_blank", "noopener,noreferrer");
-    return [t("terminal.abriendo", { destino: "cv.pdf" })];
-  };
-
   const alternarTema = () => {
     cambiarTema?.();
     return [t("terminal.tema")];
@@ -63,10 +58,9 @@ function AppTerminal({ alCerrar, rutaCv }) {
     help: ayuda,
     ayuda,
     whoami: () => [t("terminal.whoami")],
-    ls: () => ["proyectos/  sobre-mi.md  correo/  cv.pdf"],
+    ls: () => ["proyectos/  sobre-mi.md  correo/"],
     fecha,
     date: fecha,
-    cv: abrirCv,
     tema: alternarTema,
     theme: alternarTema,
     idioma: cambiarIdioma,

@@ -1,5 +1,5 @@
-const ANCHO_MINIMO_3D = "(min-width: 1025px)";
 const MOVIMIENTO_REDUCIDO = "(prefers-reduced-motion: reduce)";
+const PANTALLA_PEQUENA = "(max-width: 820px)";
 
 function tieneWebGL() {
   try {
@@ -14,8 +14,11 @@ function tieneWebGL() {
 
 export function puedeMostrar3D() {
   if (typeof window === "undefined") return false;
-  if (!window.matchMedia(ANCHO_MINIMO_3D).matches) return false;
   if (window.matchMedia(MOVIMIENTO_REDUCIDO).matches) return false;
   if (navigator.connection?.saveData) return false;
   return tieneWebGL();
+}
+
+export function esPantallaPequena() {
+  return typeof window !== "undefined" && window.matchMedia(PANTALLA_PEQUENA).matches;
 }

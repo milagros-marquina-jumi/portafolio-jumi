@@ -1,16 +1,18 @@
 import { useFrame } from "@react-three/fiber";
 import { useMemo, useRef } from "react";
 import { Color, Vector3 } from "three";
+import { esPantallaPequena } from "../utils/soporte3D";
 
 const VELOCIDAD_CAMBIO = 2.2;
+const TAMANO_SOMBRA = esPantallaPequena() ? 1024 : 2048;
 const LUCES = {
   dia: {
-    cielo: new Color("#fff4e6"),
-    suelo: new Color("#a8998a"),
-    hemisferio: 0.95,
+    cielo: new Color("#fff1de"),
+    suelo: new Color("#9c8a76"),
+    hemisferio: 0.72,
     clave: new Color("#ffe2bf"),
-    intensidadClave: 2.4,
-    relleno: 0.55,
+    intensidadClave: 2.8,
+    relleno: 0.4,
     lampara: 0,
   },
   noche: {
@@ -107,8 +109,8 @@ function IluminacionRincon({ escena, noche }) {
         intensity={2.4}
         color="#ffe2bf"
         castShadow
-        shadow-mapSize-width={2048}
-        shadow-mapSize-height={2048}
+        shadow-mapSize-width={TAMANO_SOMBRA}
+        shadow-mapSize-height={TAMANO_SOMBRA}
         shadow-bias={-0.0004}
         shadow-normalBias={0.02}
         shadow-radius={4}

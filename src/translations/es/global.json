@@ -3,8 +3,7 @@
         "title": "Sobre mí",
         "description": "Software Architect y Full-Stack Engineer con más de 6 años diseñando y construyendo plataformas enterprise desde cero en banca, salud, telecomunicaciones y tecnología. Lidero decisiones de arquitectura de punta a punta —frontend, backend, cloud, seguridad e IA generativa— con foco en escalabilidad, mantenibilidad y experiencia de usuario. Bachiller en Ingeniería de Sistemas por la Universidad Nacional Mayor de San Marcos.",
         "my-skills": "Mis habilidades",
-        "see-projects": "Ver proyectos",
-        "download-cv": "Descargar CV"
+        "see-projects": "Ver proyectos"
     },
     "home-page": {
         "title": "Hola soy",
@@ -23,11 +22,22 @@
         "etiqueta-sobre-mi": "Quién soy",
         "etiqueta-contacto": "Escríbeme",
         "etiqueta-tema": "Día / noche",
-        "etiqueta-personaje": "¡Hola! Soy Mila"
+        "etiqueta-personaje": "¡Hola! Soy Mila",
+        "pista-tactil": "Arrastra para girar y acercarte, toca la laptop para entrar",
+        "musica-encender": "Poner música",
+        "musica-apagar": "Quitar música",
+        "estado-musica": "Mila programa con música"
     },
     "bienvenida": {
         "titulo": "Hola, soy Mila",
-        "preparando": "Estoy preparando mi rincón...",
+        "cargando": "Cargando el rincón",
+        "paso-1": "Encendiendo la laptop...",
+        "paso-2": "Ordenando el escritorio...",
+        "paso-3": "Preparando el café...",
+        "paso-4": "Acomodando el puf...",
+        "paso-5": "Regando las plantas...",
+        "con-musica": "Con música",
+        "sin-musica": "Sin música",
         "lista": "Todo listo. Pasa, estás en tu casa.",
         "entrar": "Entrar"
     },
@@ -55,10 +65,8 @@
         "inicio": "Inicio",
         "iconos": "Iconos del escritorio",
         "dock": "Dock",
-        "icono-cv": "cv.pdf",
-        "favoritos": "Favoritos",
-        "documentos": "Documentos",
-        "etiquetas": "Etiquetas",
+       "favoritos": "Favoritos",
+       "etiquetas": "Etiquetas",
         "atras": "Atrás",
         "adelante": "Adelante",
         "vista": "Vista",
@@ -85,7 +93,7 @@
     },
     "terminal": {
         "bienvenida": "Hola, soy Mila. Escribe help para ver los comandos.",
-        "ayuda": "help        muestra esta ayuda\nwhoami      quién soy\nls          lista el escritorio\nproyectos   abre mis proyectos\nsobre-mi    abre sobre-mi.md\ncontacto    abre el correo\ncv          descarga mi CV\ntema        cambia entre día y noche\nidioma es   cambia el idioma (es, en)\nfecha       hora en Lima\nclear       limpia la terminal\nrincon      vuelve al rincón",
+        "ayuda": "help        muestra esta ayuda\nwhoami      quién soy\nls          lista el escritorio\nproyectos   abre mis proyectos\nsobre-mi    abre sobre-mi.md\ncontacto    abre el correo\ntema        cambia entre día y noche\nidioma es   cambia el idioma (es, en)\nfecha       hora en Lima\nclear       limpia la terminal\nrincon      vuelve al rincón",
         "whoami": "Milagros Marquina: Software Architect & Full-Stack Engineer en Lima, Perú.",
         "abriendo": "abriendo {{destino}}...",
         "tema": "tema cambiado",

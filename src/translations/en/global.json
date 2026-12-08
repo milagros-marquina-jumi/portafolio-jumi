@@ -3,8 +3,7 @@
         "title": "About me",
         "description": "Software Architect and Full-Stack Engineer with over 6 years designing and building enterprise platforms from scratch in banking, healthcare, telecommunications and technology. I lead end-to-end architecture decisions —frontend, backend, cloud, security and generative AI— focused on scalability, maintainability and user experience. Systems Engineering degree from Universidad Nacional Mayor de San Marcos.",
         "my-skills": "My skills",
-        "see-projects": "See Projects",
-        "download-cv": "Download CV"
+        "see-projects": "See Projects"
     },
     "home-page": {
         "title": "Hi, I'm",
@@ -23,11 +22,22 @@
         "etiqueta-sobre-mi": "Who I am",
         "etiqueta-contacto": "Write to me",
         "etiqueta-tema": "Day / night",
-        "etiqueta-personaje": "Hi! I'm Mila"
+        "etiqueta-personaje": "Hi! I'm Mila",
+        "pista-tactil": "Drag to turn and zoom in, tap the laptop to come in",
+        "musica-encender": "Play music",
+        "musica-apagar": "Stop music",
+        "estado-musica": "Mila is coding to music"
     },
     "bienvenida": {
         "titulo": "Hi, I'm Mila",
-        "preparando": "Getting my corner ready...",
+        "cargando": "Loading the corner",
+        "paso-1": "Booting up the laptop...",
+        "paso-2": "Tidying up the desktop...",
+        "paso-3": "Brewing the coffee...",
+        "paso-4": "Fluffing the beanbag...",
+        "paso-5": "Watering the plants...",
+        "con-musica": "With music",
+        "sin-musica": "No music",
         "lista": "All set. Come on in.",
         "entrar": "Enter"
     },
@@ -55,10 +65,8 @@
         "inicio": "Home",
         "iconos": "Desktop icons",
         "dock": "Dock",
-        "icono-cv": "cv.pdf",
-        "favoritos": "Favorites",
-        "documentos": "Documents",
-        "etiquetas": "Tags",
+       "favoritos": "Favorites",
+       "etiquetas": "Tags",
         "atras": "Back",
         "adelante": "Forward",
         "vista": "View",
@@ -85,7 +93,7 @@
     },
     "terminal": {
         "bienvenida": "Hi, I'm Mila. Type help to see the commands.",
-        "ayuda": "help        shows this help\nwhoami      who I am\nls          lists the desktop\nprojects    opens my projects\nabout       opens about-me.md\ncontact     opens mail\ncv          downloads my CV\ntheme       switches day and night\nlang en     changes the language (es, en)\ndate        time in Lima\nclear       clears the terminal\nexit        back to my corner",
+        "ayuda": "help        shows this help\nwhoami      who I am\nls          lists the desktop\nprojects    opens my projects\nabout       opens about-me.md\ncontact     opens mail\ntheme       switches day and night\nlang en     changes the language (es, en)\ndate        time in Lima\nclear       clears the terminal\nexit        back to my corner",
         "whoami": "Milagros Marquina: Software Architect & Full-Stack Engineer in Lima, Peru.",
         "abriendo": "opening {{destino}}...",
         "tema": "theme changed",

@@ -11,7 +11,6 @@ import {
   IconoCuadricula,
   IconoEditor,
   IconoMovil,
-  IconoPdf,
 } from "../Iconos";
 
 const CARPETAS = [
@@ -34,7 +33,7 @@ function etiquetasFrecuentes(proyectos) {
     .map(([nombre]) => nombre);
 }
 
-function AppProyectos({ carpeta, rutaCv }) {
+function AppProyectos({ carpeta }) {
   const [t] = useTranslation("global");
   const navegar = useNavigate();
   const [busqueda, setBusqueda] = useState("");
@@ -68,11 +67,6 @@ function AppProyectos({ carpeta, rutaCv }) {
             <span>{t(`escritorio.carpeta-${id}`)}</span>
           </Link>
         ))}
-        <p className="finder-seccion">{t("escritorio.documentos")}</p>
-        <a className="finder-item" href={rutaCv} target="_blank" rel="noopener noreferrer">
-          <IconoPdf tamano={16} />
-          <span>cv.pdf</span>
-        </a>
         <p className="finder-seccion">{t("escritorio.etiquetas")}</p>
         {etiquetas.map((etiqueta, indice) => (
           <button

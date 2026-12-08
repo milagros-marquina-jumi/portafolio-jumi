@@ -36,6 +36,7 @@ function obtenerMapaTonos() {
 export function materialToon(original) {
   return new MeshToonMaterial({
     color: original.color.clone(),
+    map: original.map ?? null,
     gradientMap: obtenerMapaTonos(),
     name: original.name,
   });

@@ -1,9 +1,10 @@
 import { Canvas, createPortal, useFrame, useLoader, useThree } from "@react-three/fiber";
 import gsap from "gsap";
 import { useEffect, useMemo, useRef } from "react";
-import { Box3, MathUtils, Vector3 } from "three";
+import { Box3, Color, MathUtils, Vector3 } from "three";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { esPantallaPequena } from "../utils/soporte3D";
 import IluminacionRincon from "./IluminacionRincon";
 import Personaje from "./Personaje";
 
@@ -17,16 +18,36 @@ const DURACION_VUELO = 1.5;
 const ALTURA_ARCO = 0.18;
 const AMPLITUD_PARALAJE = 0.045;
 const SUAVIDAD_PARALAJE = 2.5;
-const ESCALA_COHETE = 0.92;
+const ESCALA_COHETE = 0.7;
+const DURACION_SALTO = 0.9;
 const DESDE_PANTALLA = new Vector3(0.1, 0.16, 0.74);
 const ARRIBA = new Vector3(0, 1, 0);
-const OBJETIVO_PANORAMICA = new Vector3(-0.25, 0.35, -0.55);
-const DISTANCIA_PANORAMICA = 1.75;
+const ENCUADRES = {
+  ancho: {
+    objetivoLejano: new Vector3(-0.25, 0.35, -0.55),
+    distanciaLejana: 1.75,
+    objetivoCerca: new Vector3(0, 0, 0),
+    distanciaCerca: 1,
+  },
+  vertical: {
+    objetivoLejano: new Vector3(0.08, -0.26, 0.08),
+    distanciaLejana: 0.68,
+    objetivoCerca: new Vector3(0.1, -0.24, 0.12),
+    distanciaCerca: 0.44,
+  },
+};
 const ACERCAMIENTO_INICIAL = 0.12;
-const SENSIBILIDAD_RUEDA = 0.0011;
+const SENSIBILIDAD_RUEDA = 0.0009;
 const SENSIBILIDAD_ARRASTRE = 0.0035;
+const SENSIBILIDAD_PELLIZCO = 0.004;
+const SENSIBILIDAD_VERTICAL = 0.0025;
 const ORBITA_MAX = 0.55;
 const SUAVIDAD_CAMARA = 3;
+const ARRASTRE_MAXIMO_CLIC = 8;
+const EXPOSICION = 0.96;
+const PANTALLA_PEQUENA = esPantallaPequena();
+const COLOR_DIA = new Color("#ffffff");
+const COLOR_NOCHE = new Color("#8a8ca8");
 
 const progresoArchivos = new Map();
 
@@ -119,47 +140,108 @@ function fovVertical(aspecto) {
   return MathUtils.radToDeg(Math.max(paraAncho, paraAlto));
 }
 
-function poseInicio(principal, acercamiento, orbita) {
-  const objetivoLejano = principal.objetivo.clone().add(OBJETIVO_PANORAMICA);
+function encuadreDe(tamano) {
+  return tamano.width / tamano.height < 0.85 ? ENCUADRES.vertical : ENCUADRES.ancho;
+}
+
+function poseInicio(principal, encuadre, acercamiento, orbita) {
+  const brazoBase = principal.posicion.clone().sub(principal.objetivo);
+  const objetivoLejano = principal.objetivo.clone().add(encuadre.objetivoLejano);
   const posicionLejana = objetivoLejano
     .clone()
-    .add(principal.posicion.clone().sub(principal.objetivo).multiplyScalar(DISTANCIA_PANORAMICA));
-  const objetivo = objetivoLejano.lerp(principal.objetivo, acercamiento);
-  const posicion = posicionLejana.lerp(principal.posicion, acercamiento);
+    .addScaledVector(brazoBase, encuadre.distanciaLejana);
+  const objetivoCerca = principal.objetivo.clone().add(encuadre.objetivoCerca);
+  const posicionCerca = objetivoCerca.clone().addScaledVector(brazoBase, encuadre.distanciaCerca);
+  const objetivo = objetivoLejano.lerp(objetivoCerca, acercamiento);
+  const posicion = posicionLejana.lerp(posicionCerca, acercamiento);
   const brazo = posicion.sub(objetivo).applyAxisAngle(ARRIBA, orbita);
   return { posicion: objetivo.clone().add(brazo), objetivo };
 }
 
+function limitarAcercamiento(valor) {
+  return MathUtils.clamp(valor, 0, 1);
+}
+
 function useControlInicio(activo, lienzo) {
-  const control = useRef({ acercamiento: ACERCAMIENTO_INICIAL, orbita: 0, arrastre: null });
+  const control = useRef({ acercamiento: ACERCAMIENTO_INICIAL, orbita: 0 });
 
   useEffect(() => {
     if (!activo) return undefined;
+    const punteros = new Map();
+    let gesto = null;
+
+    const distanciaDedos = () => {
+      const [a, b] = [...punteros.values()];
+      return Math.hypot(a.x - b.x, a.y - b.y);
+    };
+
+    const iniciarGesto = () => {
+      const c = control.current;
+      if (punteros.size >= 2) {
+        gesto = { tipo: "pellizco", distancia: distanciaDedos(), acercamiento: c.acercamiento };
+        return;
+      }
+      const [puntero] = [...punteros.values()];
+      gesto = puntero
+        ? { tipo: "arrastre", ...puntero, orbita: c.orbita, acercamiento: c.acercamiento }
+        : null;
+    };
+
     const alRueda = (evento) => {
       const c = control.current;
-      c.acercamiento = MathUtils.clamp(c.acercamiento + evento.deltaY * SENSIBILIDAD_RUEDA, 0, 1);
+      c.acercamiento = limitarAcercamiento(c.acercamiento + evento.deltaY * SENSIBILIDAD_RUEDA);
     };
+
     const alBajar = (evento) => {
-      control.current.arrastre = { x: evento.clientX, orbita: control.current.orbita };
+      punteros.set(evento.pointerId, {
+        x: evento.clientX,
+        y: evento.clientY,
+        tactil: evento.pointerType !== "mouse",
+      });
+      iniciarGesto();
     };
+
     const alMover = (evento) => {
-      const arrastre = control.current.arrastre;
-      if (!arrastre) return;
-      const giro = (evento.clientX - arrastre.x) * SENSIBILIDAD_ARRASTRE;
-      control.current.orbita = MathUtils.clamp(arrastre.orbita - giro, -ORBITA_MAX, ORBITA_MAX);
+      const puntero = punteros.get(evento.pointerId);
+      if (!puntero || !gesto) return;
+      puntero.x = evento.clientX;
+      puntero.y = evento.clientY;
+      const c = control.current;
+      if (gesto.tipo === "pellizco" && punteros.size >= 2) {
+        c.acercamiento = limitarAcercamiento(
+          gesto.acercamiento + (distanciaDedos() - gesto.distancia) * SENSIBILIDAD_PELLIZCO
+        );
+        return;
+      }
+      if (gesto.tipo !== "arrastre") return;
+      c.orbita = MathUtils.clamp(
+        gesto.orbita - (puntero.x - gesto.x) * SENSIBILIDAD_ARRASTRE,
+        -ORBITA_MAX,
+        ORBITA_MAX
+      );
+      if (gesto.tactil) {
+        c.acercamiento = limitarAcercamiento(
+          gesto.acercamiento - (puntero.y - gesto.y) * SENSIBILIDAD_VERTICAL
+        );
+      }
     };
-    const alSoltar = () => {
-      control.current.arrastre = null;
+
+    const alSoltar = (evento) => {
+      if (!punteros.delete(evento.pointerId)) return;
+      iniciarGesto();
     };
+
     window.addEventListener("wheel", alRueda, { passive: true });
     lienzo.addEventListener("pointerdown", alBajar);
     window.addEventListener("pointermove", alMover);
     window.addEventListener("pointerup", alSoltar);
+    window.addEventListener("pointercancel", alSoltar);
     return () => {
       window.removeEventListener("wheel", alRueda);
       lienzo.removeEventListener("pointerdown", alBajar);
       window.removeEventListener("pointermove", alMover);
       window.removeEventListener("pointerup", alSoltar);
+      window.removeEventListener("pointercancel", alSoltar);
     };
   }, [activo, lienzo]);
 
@@ -194,7 +276,12 @@ function CamaraGuiada({ principal, pantalla, seccion, alRectPantalla, alTerminar
     const destinoActual = () =>
       haciaPantalla
         ? posePantalla(pantalla)
-        : poseInicio(principal, suave.current.acercamiento, suave.current.orbita);
+        : poseInicio(
+            principal,
+            encuadreDe(tamano),
+            suave.current.acercamiento,
+            suave.current.orbita
+          );
 
     if (primeraVez.current) {
       primeraVez.current = false;
@@ -249,7 +336,7 @@ function CamaraGuiada({ principal, pantalla, seccion, alRectPantalla, alTerminar
         const pasoCamara = Math.min(1, delta * SUAVIDAD_CAMARA);
         s.acercamiento += (objetivo.acercamiento - s.acercamiento) * pasoCamara;
         s.orbita += (objetivo.orbita - s.orbita) * pasoCamara;
-        const pose = poseInicio(principal, s.acercamiento, s.orbita);
+        const pose = poseInicio(principal, encuadreDe(tamano), s.acercamiento, s.orbita);
         posicionBase.current.copy(pose.posicion);
         objetivoBase.current.copy(pose.objetivo);
       }
@@ -280,24 +367,53 @@ function CamaraGuiada({ principal, pantalla, seccion, alRectPantalla, alTerminar
   return null;
 }
 
-function CoheteRepisa({ ancla, alProgreso }) {
+function materialesCohete(escena) {
+  const materiales = new Set();
+  escena.traverse((objeto) => {
+    if (!objeto.isMesh) return;
+    objeto.castShadow = true;
+    materiales.add(objeto.material);
+  });
+  return [...materiales];
+}
+
+function CoheteMesita({ ancla, alProgreso, saltando, noche }) {
   const cohete = useLoader(
     GLTFLoader,
     RUTA_COHETE,
     configurarCargador,
     seguirProgreso(RUTA_COHETE, alProgreso)
   );
-  const giro = useRef(null);
+  const materiales = useMemo(() => materialesCohete(cohete.scene), [cohete]);
+  const grupo = useRef(null);
+  const estado = useRef({ salto: 0, proximo: 5, noche: noche ? 1 : 0 });
 
-  useFrame(({ clock }) => {
-    if (!giro.current) return;
-    const tiempo = clock.getElapsedTime();
-    giro.current.rotation.y = tiempo * 0.5;
-    giro.current.position.y = Math.sin(tiempo * 1.6) * 0.012;
+  useFrame(({ clock }, delta) => {
+    const g = grupo.current;
+    if (!g) return;
+    const t = clock.getElapsedTime();
+    const s = estado.current;
+    s.noche += ((noche ? 1 : 0) - s.noche) * Math.min(1, delta * 2.2);
+    for (const material of materiales) material.color.copy(COLOR_DIA).lerp(COLOR_NOCHE, s.noche);
+    if (s.salto <= 0 && (saltando || t > s.proximo)) {
+      s.salto = 0.0001;
+      s.proximo = t + 9 + Math.random() * 7;
+    }
+    if (s.salto > 0) {
+      s.salto += delta / DURACION_SALTO;
+      if (s.salto >= 1) s.salto = 0;
+    }
+    const p = s.salto;
+    const aplaste = p > 0 && p < 0.18 ? 1 - Math.sin((p / 0.18) * Math.PI) * 0.14 : 1;
+    g.position.y = p > 0 ? Math.sin(Math.PI * Math.min(1, p * 1.15)) * 0.08 : 0;
+    g.rotation.z = p > 0 ? Math.sin(p * Math.PI * 4) * 0.09 * (1 - p) : 0;
+    g.rotation.y = Math.sin(t * 0.5) * 0.35;
+    const lateral = ESCALA_COHETE * (1 + (1 - aplaste) * 0.6);
+    g.scale.set(lateral, ESCALA_COHETE * aplaste, lateral);
   });
 
   return createPortal(
-    <group ref={giro} scale={ESCALA_COHETE}>
+    <group ref={grupo} scale={ESCALA_COHETE}>
       <primitive object={cohete.scene} />
     </group>,
     ancla
@@ -313,6 +429,7 @@ function Rincon({
   alRectPantalla,
   alTerminarVuelo,
   saludando,
+  resaltada,
 }) {
   const rincon = useLoader(
     GLTFLoader,
@@ -334,7 +451,6 @@ function Rincon({
       objeto.receiveShadow = true;
     });
     const anclaCohete = rincon.scene.getObjectByName("Interactivo_Cohete");
-    if (anclaCohete) for (const hijo of [...anclaCohete.children]) anclaCohete.remove(hijo);
     return {
       principal: posePrincipal(rincon.scene),
       anclaCohete,
@@ -370,7 +486,7 @@ function Rincon({
 
   const alPulsar = (evento) => {
     const elegida = seccionDe(evento.object);
-    if (!elegida) return;
+    if (!elegida || evento.delta > ARRASTRE_MAXIMO_CLIC) return;
     evento.stopPropagation();
     alElegir(elegida);
   };
@@ -391,7 +507,12 @@ function Rincon({
         ) : null}
       </group>
       {preparado.anclaCohete ? (
-        <CoheteRepisa ancla={preparado.anclaCohete} alProgreso={alProgreso} />
+        <CoheteMesita
+          ancla={preparado.anclaCohete}
+          alProgreso={alProgreso}
+          saltando={resaltada === "sobre-mi"}
+          noche={noche}
+        />
       ) : null}
       <CamaraGuiada
         principal={preparado.principal}
@@ -409,6 +530,7 @@ function EscenaRincon({
   pausada,
   noche,
   saludando,
+  resaltada,
   alElegir,
   alPasarSeccion,
   alProgreso,
@@ -419,14 +541,18 @@ function EscenaRincon({
     <Canvas
       className="lienzo-escena"
       aria-hidden="true"
-      shadows
+      shadows="soft"
       frameloop={pausada ? "never" : "always"}
-      dpr={[1, 1.75]}
+      dpr={PANTALLA_PEQUENA ? [1, 1.5] : [1, 1.75]}
       gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
+      onCreated={({ gl }) => {
+        gl.toneMappingExposure = EXPOSICION;
+      }}
     >
       <Rincon
         seccion={seccion}
         noche={noche}
+        resaltada={resaltada}
         alElegir={alElegir}
         alPasarSeccion={alPasarSeccion}
         alProgreso={alProgreso}

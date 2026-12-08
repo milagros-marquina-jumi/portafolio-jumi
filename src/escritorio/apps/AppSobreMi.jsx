@@ -2,9 +2,9 @@ import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import Saludando from "/assets/img/mila-saludando.webp";
 import { getHabilidades } from "../../data/habilidades";
-import { IconoDescargar, IconoUbicacion } from "../Iconos";
+import { IconoCorreo, IconoUbicacion } from "../Iconos";
 
-function AppSobreMi({ rutaCv }) {
+function AppSobreMi() {
   const [t] = useTranslation("global");
 
   return (
@@ -44,10 +44,10 @@ function AppSobreMi({ rutaCv }) {
           <Link to="/projects" className="boton-mac boton-principal">
             {t("about-me-page.see-projects")}
           </Link>
-          <a href={rutaCv} className="boton-mac" target="_blank" rel="noopener noreferrer">
-            <IconoDescargar tamano={15} />
-            {t("about-me-page.download-cv")}
-          </a>
+          <Link to="/contact" className="boton-mac">
+            <IconoCorreo tamano={15} />
+            {t("navbar-page.contact")}
+          </Link>
         </div>
       </div>
     </article>
