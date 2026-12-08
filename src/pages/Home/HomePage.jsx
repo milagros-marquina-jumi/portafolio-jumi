@@ -5,6 +5,7 @@ import DevRocket from "/assets/img/rocket.webp";
 import "./home.css";
 import { useTranslation } from "react-i18next";
 import LimiteDeError from "../../components/LimiteDeError";
+import { enlaceWhatsapp, PERFIL_GITHUB, PERFIL_LINKEDIN } from "../../data/contacto";
 import { useEscenaActiva } from "../../escena/EscenaContexto";
 import { puedeMostrar3D } from "../../utils/soporte3D";
 
@@ -38,7 +39,7 @@ function Home() {
             <div className="social-media">
               <a
                 className="icon-social icon-linkedin noSelect"
-                href="https://www.linkedin.com/in/milagros-marquina-jumi/"
+                href={PERFIL_LINKEDIN}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="LinkedIn"
@@ -47,7 +48,7 @@ function Home() {
               </a>
               <a
                 className="icon-social icon-github noSelect"
-                href="https://github.com/milagros-marquina-jumi"
+                href={PERFIL_GITHUB}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="GitHub"
@@ -56,7 +57,7 @@ function Home() {
               </a>
               <a
                 className="icon-social icon-whatsapp noSelect"
-                href="https://api.whatsapp.com/send?phone=51950135713&text=Hola%20Milagros!%20(◕‿◕)"
+                href={enlaceWhatsapp(t("escritorio.whatsapp-mensaje"))}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="WhatsApp"

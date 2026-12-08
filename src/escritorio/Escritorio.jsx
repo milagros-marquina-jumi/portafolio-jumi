@@ -7,11 +7,13 @@ import IconoWhatsapp from "/assets/svg/whatsapp.svg";
 import FondoDia from "../assets/img/fondo-escritorio.webp";
 import FondoNoche from "../assets/img/fondo-escritorio-noche.webp";
 import { useTema } from "../components/TemaContexto";
+import { enlaceWhatsapp } from "../data/contacto";
 import { getAllProjects } from "../data/projects";
 import { useEscenaActiva } from "../escena/EscenaContexto";
 import { useMusica } from "../escena/MusicaContexto";
 import { useHoraLima } from "../utils/horaLima";
 import AppCorreo from "./apps/AppCorreo";
+import AppNavegador from "./apps/AppNavegador";
 import AppProyectos from "./apps/AppProyectos";
 import AppSobreMi from "./apps/AppSobreMi";
 import AppTerminal from "./apps/AppTerminal";
@@ -43,32 +45,23 @@ import {
 import "./escritorio.css";
 
 const APLICACIONES = [
-  { id: "proyectos", Icono: IconoCarpeta, color: "#e7a83b" },
-  { id: "sobre-mi", Icono: IconoPersona, color: "#8bb83f" },
-  { id: "correo", Icono: IconoCorreo, color: "#3d8bd9" },
+  { id: "proyectos", Icono: IconoCarpeta, color: "#e7a83b", principal: true },
+  { id: "sobre-mi", Icono: IconoPersona, color: "#8bb83f", principal: true },
+  { id: "correo", Icono: IconoCorreo, color: "#3d8bd9", principal: true },
   { id: "terminal", Icono: IconoTerminal, color: "#2d2b29" },
 ];
 
 const REDES = [
-  {
-    nombre: "GitHub",
-    href: "https://github.com/milagros-marquina-jumi",
-    icono: IconoGithub,
-    color: "#24292f",
-  },
-  {
-    nombre: "LinkedIn",
-    href: "https://www.linkedin.com/in/milagros-marquina-jumi/",
-    icono: IconoLinkedin,
-    color: "#0a66c2",
-  },
-  {
-    nombre: "WhatsApp",
-    href: "https://api.whatsapp.com/send?phone=51950135713&text=Hola%20Milagros!",
-    icono: IconoWhatsapp,
-    color: "#1fae55",
-  },
+  { id: "github", imagen: IconoGithub, color: "#24292f" },
+  { id: "linkedin", imagen: IconoLinkedin, color: "#0a66c2" },
+  { id: "whatsapp", imagen: IconoWhatsapp, color: "#1fae55", externa: true },
 ];
+
+function IconoDeApp({ app, tamano }) {
+  if (app.imagen) return <img src={app.imagen} alt="" width={tamano} height={tamano} />;
+  const { Icono } = app;
+  return <Icono tamano={tamano} />;
+}
 
 function fechaLima(idioma) {
   return new Intl.DateTimeFormat(idioma === "en" ? "en-US" : "es-PE", {
@@ -212,6 +205,7 @@ function contenidoVentana(id, { carpeta, alCerrarTerminal }) {
   if (id === "sobre-mi") return <AppSobreMi />;
   if (id === "correo") return <AppCorreo />;
   if (id === "terminal") return <AppTerminal alCerrar={alCerrarTerminal} />;
+  if (id === "github" || id === "linkedin") return <AppNavegador sitio={id} />;
   return <AppVistaPrevia nombre={datosVentanaProyecto(id).nombre} />;
 }
 
@@ -278,6 +272,8 @@ function Escritorio() {
   };
 
   const abierta = (id) => ventanas.some((ventana) => appDeVentana(ventana.id) === id);
+  const whatsapp = enlaceWhatsapp(t("escritorio.whatsapp-mensaje"));
+  const todas = [...APLICACIONES, ...REDES];
 
   return (
     <div
@@ -381,34 +377,47 @@ function Escritorio() {
 
       <nav className="dock" aria-label={t("escritorio.dock")}>
         <ul>
-          {APLICACIONES.map(({ id, Icono, color }) => (
-            <li key={id}>
+          {APLICACIONES.map((app) => (
+            <li key={app.id} className={app.principal ? undefined : "dock-secundaria"}>
               <button
                 type="button"
-                className={abierta(id) ? "dock-app abierta" : "dock-app"}
-                style={{ "--color-app": color }}
-                onClick={() => abrirApp(id)}
-                aria-label={t(`escritorio.app-${id}`)}
+                className={abierta(app.id) ? "dock-app abierta" : "dock-app"}
+                style={{ "--color-app": app.color }}
+                onClick={() => abrirApp(app.id)}
+                aria-label={t(`escritorio.app-${app.id}`)}
               >
-                <Icono tamano={26} />
-                <span className="dock-etiqueta">{t(`escritorio.app-${id}`)}</span>
+                <IconoDeApp app={app} tamano={26} />
+                <span className="dock-etiqueta">{t(`escritorio.app-${app.id}`)}</span>
               </button>
             </li>
           ))}
-          <li className="dock-separador" aria-hidden="true" />
-          {REDES.map(({ nombre, href, icono, color }) => (
-            <li key={nombre}>
-              <a
-                className="dock-app dock-red"
-                href={href}
-                target="_blank"
-                rel="noopener noreferrer"
-                style={{ "--color-app": color }}
-                aria-label={nombre}
-              >
-                <img src={icono} alt="" />
-                <span className="dock-etiqueta">{nombre}</span>
-              </a>
+          <li className="dock-separador dock-secundaria" aria-hidden="true" />
+          {REDES.map((app) => (
+            <li key={app.id} className="dock-secundaria">
+              {app.externa ? (
+                <a
+                  className="dock-app dock-red"
+                  href={whatsapp}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  style={{ "--color-app": app.color }}
+                  aria-label={t(`escritorio.app-${app.id}`)}
+                >
+                  <IconoDeApp app={app} tamano={26} />
+                  <span className="dock-etiqueta">{t(`escritorio.app-${app.id}`)}</span>
+                </a>
+              ) : (
+                <button
+                  type="button"
+                  className={abierta(app.id) ? "dock-app dock-red abierta" : "dock-app dock-red"}
+                  style={{ "--color-app": app.color }}
+                  onClick={() => abrirApp(app.id)}
+                  aria-label={t(`escritorio.app-${app.id}`)}
+                >
+                  <IconoDeApp app={app} tamano={26} />
+                  <span className="dock-etiqueta">{t(`escritorio.app-${app.id}`)}</span>
+                </button>
+              )}
             </li>
           ))}
           <li className="dock-separador" aria-hidden="true" />
@@ -447,14 +456,33 @@ function Escritorio() {
             onClick={() => setLaunchpad(false)}
           />
           <ul>
-            {APLICACIONES.map(({ id, Icono, color }) => (
-              <li key={id}>
-                <button type="button" onClick={() => abrirApp(id)} style={{ "--color-app": color }}>
-                  <span className="launchpad-icono">
-                    <Icono tamano={38} />
-                  </span>
-                  {t(`escritorio.app-${id}`)}
-                </button>
+            {todas.map((app) => (
+              <li key={app.id}>
+                {app.externa ? (
+                  <a
+                    href={whatsapp}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    style={{ "--color-app": app.color }}
+                    onClick={() => setLaunchpad(false)}
+                  >
+                    <span className="launchpad-icono">
+                      <IconoDeApp app={app} tamano={38} />
+                    </span>
+                    {t(`escritorio.app-${app.id}`)}
+                  </a>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => abrirApp(app.id)}
+                    style={{ "--color-app": app.color }}
+                  >
+                    <span className="launchpad-icono">
+                      <IconoDeApp app={app} tamano={38} />
+                    </span>
+                    {t(`escritorio.app-${app.id}`)}
+                  </button>
+                )}
               </li>
             ))}
           </ul>

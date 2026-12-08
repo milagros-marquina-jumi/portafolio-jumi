@@ -8,7 +8,9 @@ const MEDIDAS = {
   "sobre-mi": { ancho: 920, alto: 600 },
   correo: { ancho: 840, alto: 600 },
   terminal: { ancho: 620, alto: 380 },
-  proyecto: { ancho: 940, alto: 520 },
+  proyecto: { ancho: 980, alto: 600 },
+  github: { ancho: 980, alto: 620 },
+  linkedin: { ancho: 980, alto: 620 },
 };
 const PASO_CASCADA = 26;
 

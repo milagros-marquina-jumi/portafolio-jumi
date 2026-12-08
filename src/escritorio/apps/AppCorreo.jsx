@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import Swal from "sweetalert2";
 import Senalando from "/assets/img/mila-senalando.webp";
 import { useTema } from "../../components/TemaContexto";
+import { enlaceWhatsapp, PERFIL_GITHUB, PERFIL_LINKEDIN } from "../../data/contacto";
 import { IconoEnviar } from "../Iconos";
 
 const SERVICE_ID = "service_60ixqcb";
@@ -12,19 +13,13 @@ const PUBLIC_KEY = "n6GePiP2Xhr2Lr_X3";
 const RECAPTCHA_SITE_KEY = "6LftPqktAAAAANBsXUF1m4AytGsQS2eGdbFWGKuA";
 const VALORES_INICIALES = { name: "", user_email: "", message: "" };
 
-const REDES = [
-  {
-    nombre: "LinkedIn",
-    clase: "icon-linkedin",
-    href: "https://www.linkedin.com/in/milagros-marquina-jumi/",
-  },
-  { nombre: "GitHub", clase: "icon-github", href: "https://github.com/milagros-marquina-jumi" },
-  {
-    nombre: "WhatsApp",
-    clase: "icon-whatsapp",
-    href: "https://api.whatsapp.com/send?phone=51950135713&text=Hola%20Milagros!",
-  },
-];
+function redes(mensajeWhatsapp) {
+  return [
+    { nombre: "LinkedIn", clase: "icon-linkedin", href: PERFIL_LINKEDIN },
+    { nombre: "GitHub", clase: "icon-github", href: PERFIL_GITHUB },
+    { nombre: "WhatsApp", clase: "icon-whatsapp", href: enlaceWhatsapp(mensajeWhatsapp) },
+  ];
+}
 
 function AppCorreo() {
   const [t] = useTranslation("global");
@@ -226,7 +221,7 @@ function AppCorreo() {
         <h2>{t("contact-page.heading")}</h2>
         <p>{t("contact-page.subtitle")}</p>
         <div className="correo-redes">
-          {REDES.map(({ nombre, clase, href }) => (
+          {redes(t("escritorio.whatsapp-mensaje")).map(({ nombre, clase, href }) => (
             <a
               key={nombre}
               className={`icono-red ${clase}`}
