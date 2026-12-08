@@ -10,6 +10,7 @@ import AppSobreMi from "../escritorio/apps/AppSobreMi";
 import Escritorio from "../escritorio/Escritorio";
 import HomePage from "../pages/Home/HomePage";
 import NotFoundPage from "../pages/NotFound/NotFoundPage";
+import { puedeMostrar3D } from "../utils/soporte3D";
 import IntroAnimada from "./IntroAnimada";
 import Layout from "./Layout";
 
@@ -17,6 +18,7 @@ const StyledApp = styled.div``;
 
 function App() {
   const [theme, setTheme] = useState("dark");
+  const [modo3D] = useState(puedeMostrar3D);
   const [, i18n] = useTranslation("global");
 
   const toggleTheme = useCallback(() => {
@@ -28,7 +30,7 @@ function App() {
     <ThemeProvider theme={theme === "dark" ? darkTheme : lightTheme}>
       <GlobalTheme />
       <StyledApp>
-        <IntroAnimada />
+        {modo3D ? null : <IntroAnimada />}
         <div className="mode-language">
           <button
             type="button"

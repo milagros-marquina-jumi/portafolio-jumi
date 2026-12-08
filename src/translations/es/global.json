@@ -17,12 +17,19 @@
         "rol": "Software Architect & Full-Stack Engineer",
         "texto": "Diseño y construyo plataformas enterprise de punta a punta, con IA generativa aplicada.",
         "estado": "Mila está programando",
-        "pista": "Toca la laptop, el cohete, la taza o la ventana",
+        "pista": "Toca la laptop para entrar a mi computadora, o saluda a Mila",
         "volver": "Volver al rincón",
         "etiqueta-proyectos": "Mis proyectos",
         "etiqueta-sobre-mi": "Quién soy",
         "etiqueta-contacto": "Escríbeme",
-        "etiqueta-tema": "Día / noche"
+        "etiqueta-tema": "Día / noche",
+        "etiqueta-personaje": "¡Hola! Soy Mila"
+    },
+    "bienvenida": {
+        "titulo": "Hola, soy Mila",
+        "preparando": "Estoy preparando mi rincón...",
+        "lista": "Todo listo. Pasa, estás en tu casa.",
+        "entrar": "Entrar"
     },
     "escritorio": {
         "app-proyectos": "Proyectos",

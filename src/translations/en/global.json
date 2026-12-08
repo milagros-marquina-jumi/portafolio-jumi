@@ -17,12 +17,19 @@
         "rol": "Software Architect & Full-Stack Engineer",
         "texto": "I design and build enterprise platforms end to end, with applied generative AI.",
         "estado": "Mila is coding",
-        "pista": "Tap the laptop, the rocket, the mug or the window",
+        "pista": "Tap the laptop to enter my computer, or say hi to Mila",
         "volver": "Back to my corner",
         "etiqueta-proyectos": "My projects",
         "etiqueta-sobre-mi": "Who I am",
         "etiqueta-contacto": "Write to me",
-        "etiqueta-tema": "Day / night"
+        "etiqueta-tema": "Day / night",
+        "etiqueta-personaje": "Hi! I'm Mila"
+    },
+    "bienvenida": {
+        "titulo": "Hi, I'm Mila",
+        "preparando": "Getting my corner ready...",
+        "lista": "All set. Come on in.",
+        "entrar": "Enter"
     },
     "escritorio": {
         "app-proyectos": "Projects",

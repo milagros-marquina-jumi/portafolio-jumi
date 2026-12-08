@@ -1,6 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useLocation, useNavigate } from "react-router-dom";
+import Bienvenida from "../escena/Bienvenida";
 import { EscenaContexto } from "../escena/EscenaContexto";
 import EtiquetaPuntero from "../escena/EtiquetaPuntero";
 import { rutaDeSeccion, seccionDeRuta } from "../escena/rutasEscena";
@@ -12,19 +13,27 @@ import { TemaContexto } from "./TemaContexto";
 import "../escena/escena.css";
 
 const EscenaRincon = lazy(() => import("../escena/EscenaRincon"));
-const ESPERA_PAUSA_ESCENA = 1600;
+const ESPERA_PAUSA_ESCENA = 2600;
+const DURACION_SALIDA_BIENVENIDA = 700;
 
 function Layout({ children, tema, alCambiarTema }) {
   const [t] = useTranslation("global");
+  const { pathname: ruta } = useLocation();
+  const navegar = useNavigate();
   const [escenaActiva, setEscenaActiva] = useState(puedeMostrar3D);
   const [seccionBajoPuntero, setSeccionBajoPuntero] = useState(null);
   const [escenaPausada, setEscenaPausada] = useState(false);
-  const { pathname: ruta } = useLocation();
-  const navegar = useNavigate();
+  const [progreso, setProgreso] = useState(0);
+  const [bienvenida, setBienvenida] = useState(() => (ruta === "/" ? "visible" : "oculta"));
+  const [rect, setRect] = useState(null);
   const rutaAnterior = useRef(null);
+  const entrada = useRef({ ruta: null, desdeRincon: false });
   const seccion = seccionDeRuta(ruta);
   const enInicio = ruta === "/";
-  const desdeRincon = escenaActiva && rutaAnterior.current === "/";
+  if (entrada.current.ruta !== ruta) {
+    entrada.current = { ruta, desdeRincon: escenaActiva && rutaAnterior.current === "/" };
+  }
+  const desdeRincon = entrada.current.desdeRincon;
   const valorTema = useMemo(() => ({ tema, cambiarTema: alCambiarTema }), [tema, alCambiarTema]);
 
   useEffect(() => {
@@ -40,6 +49,12 @@ function Layout({ children, tema, alCambiarTema }) {
     return () => clearTimeout(temporizador);
   }, [seccion]);
 
+  useEffect(() => {
+    if (bienvenida !== "saliendo") return undefined;
+    const temporizador = setTimeout(() => setBienvenida("oculta"), DURACION_SALIDA_BIENVENIDA);
+    return () => clearTimeout(temporizador);
+  }, [bienvenida]);
+
   const elegir = useCallback(
     (elegida) => {
       if (elegida === "tema") {
@@ -52,7 +67,19 @@ function Layout({ children, tema, alCambiarTema }) {
     [alCambiarTema, navegar]
   );
 
-  const desactivarEscena = useCallback(() => setEscenaActiva(false), []);
+  const desactivarEscena = useCallback(() => {
+    setEscenaActiva(false);
+    setBienvenida("oculta");
+  }, []);
+
+  const estiloEntrada = rect
+    ? {
+        "--pantalla-arriba": `${rect.arriba}px`,
+        "--pantalla-derecha": `${rect.derecha}px`,
+        "--pantalla-abajo": `${rect.abajo}px`,
+        "--pantalla-izquierda": `${rect.izquierda}px`,
+      }
+    : undefined;
 
   if (!escenaActiva) {
     return (
@@ -73,13 +100,25 @@ function Layout({ children, tema, alCambiarTema }) {
             <EscenaRincon
               seccion={seccion}
               pausada={escenaPausada}
+              saludando={seccionBajoPuntero === "personaje"}
               alElegir={elegir}
               alPasarSeccion={setSeccionBajoPuntero}
+              alProgreso={setProgreso}
+              alRectPantalla={setRect}
             />
           </Suspense>
         </LimiteDeError>
+        {bienvenida === "oculta" ? null : (
+          <Bienvenida
+            progreso={progreso}
+            saliendo={bienvenida === "saliendo"}
+            alEntrar={() => setBienvenida("saliendo")}
+          />
+        )}
         {seccion ? (
-          <div className={desdeRincon ? "entrada-con-vuelo" : undefined}>{children}</div>
+          <div className={desdeRincon ? "entrada-con-vuelo" : undefined} style={estiloEntrada}>
+            {children}
+          </div>
         ) : (
           <>
             <EtiquetaPuntero seccion={seccionBajoPuntero} />

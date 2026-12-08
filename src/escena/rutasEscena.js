@@ -1,6 +1,7 @@
 const RUTA_POR_SECCION = {
   proyectos: "/projects",
   "sobre-mi": "/about-me",
+  personaje: "/about-me",
   contacto: "/contact",
 };
 

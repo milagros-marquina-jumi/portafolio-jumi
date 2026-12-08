@@ -188,3 +188,143 @@
   backdrop-filter: blur(10px);
   pointer-events: auto;
 }
+
+.bienvenida {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 1.4rem 1.8rem;
+  background-color: #191816;
+  color: #f3eee6;
+  font-family: var(--font-family-montserrat);
+  transition: opacity 0.7s ease, transform 0.7s ease;
+}
+
+.bienvenida * {
+  color: inherit;
+}
+
+.bienvenida.saliendo {
+  opacity: 0;
+  transform: scale(1.04);
+  pointer-events: none;
+}
+
+.bienvenida-arriba,
+.bienvenida-abajo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.78rem;
+  color: #a39b90;
+}
+
+.bienvenida-arriba span:last-child,
+.bienvenida-porcentaje {
+  font-family: ui-monospace, "Cascadia Mono", monospace;
+}
+
+.bienvenida-marca {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.bienvenida-marca img {
+  width: 1.3rem;
+}
+
+.bienvenida-centro {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2.5rem;
+}
+
+.bienvenida-retrato {
+  width: min(19rem, 38vw);
+  animation: bienvenida-flotar 3.2s ease-in-out infinite;
+}
+
+@keyframes bienvenida-flotar {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-1deg);
+  }
+  50% {
+    transform: translateY(-8px) rotate(1deg);
+  }
+}
+
+.bienvenida-texto h1 {
+  margin: 0 0 0.6rem;
+  font-size: clamp(2.2rem, 5vw, 3.6rem);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+.bienvenida-texto p {
+  margin: 0 0 1.6rem;
+  color: #cfc8bc;
+}
+
+.bienvenida-entrar {
+  padding: 0.75rem 2.2rem;
+  border: none;
+  border-radius: 999px;
+  background-color: #f3eee6;
+  color: #1a1918;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.2s ease, background-color 0.2s ease;
+}
+
+.bienvenida-entrar:hover:not(:disabled) {
+  background-color: #e7a83b;
+  transform: translateY(-2px);
+}
+
+.bienvenida-entrar:disabled {
+  opacity: 0.4;
+  cursor: progress;
+}
+
+.bienvenida-entrar:focus-visible {
+  outline: 2px solid #e7a83b;
+  outline-offset: 3px;
+}
+
+.bienvenida-abajo span:first-child {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.bienvenida-abajo strong {
+  color: #f3eee6;
+}
+
+.bienvenida-porcentaje {
+  font-size: 1.4rem;
+  color: #f3eee6;
+}
+
+@media screen and (max-width: 720px) {
+  .bienvenida-centro {
+    flex-direction: column;
+    gap: 1rem;
+    text-align: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bienvenida-retrato {
+    animation: none;
+  }
+}

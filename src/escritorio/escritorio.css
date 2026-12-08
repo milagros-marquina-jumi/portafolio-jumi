@@ -46,7 +46,24 @@ body:has(.escritorio) .mode-language {
 }
 
 .entrada-con-vuelo .escritorio {
-  animation-delay: 0.95s;
+  animation: escritorio-desde-pantalla 0.75s cubic-bezier(0.2, 0.7, 0.2, 1) 1.3s both;
+}
+
+@keyframes escritorio-desde-pantalla {
+  from {
+    opacity: 0.6;
+    clip-path: inset(
+      var(--pantalla-arriba, 40%) var(--pantalla-derecha, 40%) var(--pantalla-abajo, 40%)
+        var(--pantalla-izquierda, 40%) round 12px
+    );
+  }
+  25% {
+    opacity: 1;
+  }
+  to {
+    opacity: 1;
+    clip-path: inset(0 0 0 0 round 0);
+  }
 }
 
 @keyframes escritorio-entrada {
