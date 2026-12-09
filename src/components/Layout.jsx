@@ -17,7 +17,7 @@ import "../escena/escena.css";
 
 const EscenaRincon = lazy(() => import("../escena/EscenaRincon"));
 const ESPERA_PAUSA_ESCENA = 3200;
-const DURACION_SALIDA_BIENVENIDA = 900;
+const DURACION_SALIDA_BIENVENIDA = 1750;
 const ESPERA_MAXIMA_VUELO = 2600;
 const CLAVE_MUSICA = "portafolio-musica";
 

@@ -342,17 +342,9 @@ body:has(.lienzo-escena) .btn-idioma.activo {
   position: fixed;
   inset: 0;
   z-index: 40;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  padding: 1.4rem 1.8rem;
   overflow: hidden;
-  background-color: var(--b-fondo);
   color: var(--b-texto);
   font-family: var(--font-family-montserrat);
-  transition:
-    opacity 0.8s ease 0.15s,
-    transform 0.8s ease 0.15s;
 }
 
 [data-tema="light"] .bienvenida {
@@ -368,8 +360,55 @@ body:has(.lienzo-escena) .btn-idioma.activo {
 }
 
 .bienvenida.saliendo {
-  opacity: 0;
-  transform: scale(1.04);
+  pointer-events: none;
+}
+
+.bienvenida-mitad {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 1.4rem 1.8rem;
+  overflow: hidden;
+  background-color: var(--b-fondo);
+}
+
+.bienvenida.saliendo .bienvenida-mitad {
+  animation: mitad-abrir 0.75s cubic-bezier(0.65, 0, 0.35, 1) 0.95s forwards;
+}
+
+.bienvenida.saliendo .bienvenida-mitad.copia {
+  clip-path: var(--recorte);
+}
+
+@keyframes mitad-abrir {
+  from {
+    clip-path: var(--recorte);
+  }
+  to {
+    clip-path: var(--recorte);
+    transform: translate(var(--mover-x), var(--mover-y));
+  }
+}
+
+.bienvenida-mitad.copia .bienvenida-retrato {
+  animation-delay: var(--desfase);
+}
+
+.bienvenida-mitad.copia .bienvenida-cielo span {
+  animation-delay: calc(var(--retraso) + var(--desfase));
+}
+
+.bienvenida-mitad.copia .bienvenida-estado,
+.bienvenida-mitad.copia .bienvenida-entrar {
+  animation: none;
+}
+
+.bienvenida-despegue {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
   pointer-events: none;
 }
 
@@ -534,13 +573,13 @@ body:has(.lienzo-escena) .btn-idioma.activo {
 }
 
 .bienvenida.saliendo .bienvenida-cohete {
-  animation: cohete-despegar 0.9s cubic-bezier(0.5, 0, 0.8, 0.4) forwards;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+  animation-play-state: paused;
 }
 
-@keyframes cohete-despegar {
-  to {
-    transform: translate(70vw, -60vh) rotate(55deg) scale(1.4);
-  }
+.bienvenida.saliendo.con-cohete-3d .bienvenida-cohete {
+  visibility: hidden;
 }
 
 .bienvenida-acciones {
@@ -679,7 +718,7 @@ body:has(.lienzo-escena) .btn-idioma.activo {
     right: 0.75rem;
   }
 
-  .bienvenida {
+  .bienvenida-mitad {
     padding: 1rem 1.2rem;
   }
 

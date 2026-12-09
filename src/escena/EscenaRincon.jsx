@@ -2,15 +2,14 @@ import { Canvas, createPortal, useFrame, useLoader, useThree } from "@react-thre
 import gsap from "gsap";
 import { useEffect, useMemo, useRef } from "react";
 import { Box3, Color, MathUtils, Vector3 } from "three";
-import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { esPantallaPequena } from "../utils/soporte3D";
 import IluminacionRincon from "./IluminacionRincon";
+import { configurarCargador, EXPOSICION, RUTA_COHETE } from "./modelosEscena";
 import Personaje from "./Personaje";
 
 const RUTA_RINCON = new URL("../assets/models/rincon.glb", import.meta.url).href;
 const RUTA_PERSONAJE = new URL("../assets/models/personaje.glb", import.meta.url).href;
-const RUTA_COHETE = new URL("../assets/models/cohete-v4.glb", import.meta.url).href;
 const ARCHIVOS = [RUTA_RINCON, RUTA_PERSONAJE, RUTA_COHETE];
 const FOV_HORIZONTAL_BASE = 39.6;
 const ASPECTO_BASE = 16 / 9;
@@ -51,16 +50,11 @@ const ESPERA_DERIVA = 5;
 const AMPLITUD_DERIVA = 0.09;
 const SUAVIDAD_CAMARA = 3;
 const ARRASTRE_MAXIMO_CLIC = 8;
-const EXPOSICION = 0.96;
 const PANTALLA_PEQUENA = esPantallaPequena();
 const COLOR_DIA = new Color("#ffffff");
 const COLOR_NOCHE = new Color("#8a8ca8");
 
 const progresoArchivos = new Map();
-
-function configurarCargador(cargador) {
-  cargador.setMeshoptDecoder(MeshoptDecoder);
-}
 
 function seguirProgreso(ruta, alProgreso) {
   return (evento) => {
