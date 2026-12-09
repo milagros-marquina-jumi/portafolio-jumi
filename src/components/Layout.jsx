@@ -8,6 +8,7 @@ import { MusicaContexto } from "../escena/MusicaContexto";
 import { musica } from "../escena/musicaLofi";
 import { rutaDeSeccion, seccionDeRuta } from "../escena/rutasEscena";
 import TarjetaEscena from "../escena/TarjetaEscena";
+import { DURACION_DESPEGUE } from "../escena/vueloCohete";
 import logger from "../utils/logger";
 import { puedeMostrar3D } from "../utils/soporte3D";
 import LimiteDeError from "./LimiteDeError";
@@ -17,7 +18,7 @@ import "../escena/escena.css";
 
 const EscenaRincon = lazy(() => import("../escena/EscenaRincon"));
 const ESPERA_PAUSA_ESCENA = 3200;
-const DURACION_SALIDA_BIENVENIDA = 1750;
+const DURACION_SALIDA_BIENVENIDA = Math.ceil(DURACION_DESPEGUE * 1000) + 60;
 const ESPERA_MAXIMA_VUELO = 2600;
 const CLAVE_MUSICA = "portafolio-musica";
 

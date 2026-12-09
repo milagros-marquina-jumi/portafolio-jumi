@@ -39,7 +39,11 @@
         "con-musica": "With music",
         "sin-musica": "No music",
         "lista": "All set. Come on in.",
-        "entrar": "Enter"
+        "entrar": "Enter",
+        "saludo": "Hi,",
+        "nombre": "I'm Mila.",
+        "secuencia": "Launch sequence",
+        "destino": "Destination: my corner"
     },
     "escritorio": {
         "app-escritorio": "Desktop",

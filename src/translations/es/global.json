@@ -39,7 +39,11 @@
         "con-musica": "Con música",
         "sin-musica": "Sin música",
         "lista": "Todo listo. Pasa, estás en tu casa.",
-        "entrar": "Entrar"
+        "entrar": "Entrar",
+        "saludo": "Hola,",
+        "nombre": "soy Mila.",
+        "secuencia": "Secuencia de despegue",
+        "destino": "Destino: mi rincón"
     },
     "escritorio": {
         "app-escritorio": "Escritorio",
