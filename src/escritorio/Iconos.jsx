@@ -239,6 +239,14 @@ export function IconoUbicacion(props) {
   );
 }
 
+export function IconoEstrella(props) {
+  return (
+    <Svg {...props}>
+      <path d="M12 3.8l2.5 5.1 5.6.8-4 3.9 1 5.6-5.1-2.7-5 2.7.9-5.6-4-3.9 5.6-.8z" />
+    </Svg>
+  );
+}
+
 export function IconoEditor(props) {
   return (
     <Svg {...props}>

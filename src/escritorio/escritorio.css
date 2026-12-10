@@ -1119,7 +1119,8 @@ body:has(.escritorio) .mode-language {
 .navegador-pagina {
   flex: 1;
   min-height: 0;
-  overflow: hidden;
+  overflow-x: hidden;
+  overflow-y: auto;
 }
 
 .navegador-nota {
@@ -1134,9 +1135,17 @@ body:has(.escritorio) .mode-language {
 .gh-perfil {
   display: grid;
   grid-template-columns: 230px minmax(0, 1fr);
+  align-items: start;
   gap: 28px;
-  height: 100%;
+  min-height: 100%;
   padding: 22px 28px;
+}
+
+.gh-principal {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  min-width: 0;
 }
 
 .gh-lateral {
@@ -1180,9 +1189,75 @@ body:has(.escritorio) .mode-language {
   color: var(--texto-2);
 }
 
+.gh-red {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 12px 0 0;
+  color: var(--texto-2);
+  font-size: 13px;
+}
+
+.gh-red strong {
+  color: var(--texto);
+  font-weight: 600;
+}
+
 .gh-repos h3 {
   margin: 0 0 10px;
   font-size: 14px;
+}
+
+.gh-titulo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.gh-contador {
+  padding: 0 7px;
+  border-radius: 999px;
+  background-color: var(--campo);
+  color: var(--texto-2);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 20px;
+}
+
+.gh-en-vivo {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  color: var(--texto-2);
+  font-size: 11.5px;
+  font-weight: 500;
+}
+
+.gh-en-vivo::before {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background-color: #3fb950;
+  content: "";
+  animation: gh-latido 2.4s ease-in-out infinite;
+}
+
+@keyframes gh-latido {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+.gh-aviso {
+  margin: 0;
+  padding: 12px 14px;
+  border: 1px dashed var(--borde);
+  border-radius: 8px;
+  color: var(--texto-2);
+  font-size: 12.5px;
+  line-height: 1.5;
 }
 
 .gh-repos ul {
@@ -1207,11 +1282,47 @@ body:has(.escritorio) .mode-language {
   color: var(--texto);
   font: inherit;
   text-align: left;
+  text-decoration: none;
   cursor: pointer;
 }
 
 .gh-repo:hover {
   border-color: var(--acento);
+}
+
+.gh-repo-cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.gh-etiqueta {
+  flex: none;
+  padding: 0 7px;
+  border: 1px solid var(--borde);
+  border-radius: 999px;
+  color: var(--texto-2);
+  font-size: 11px;
+  line-height: 18px;
+}
+
+.gh-repo-esqueleto {
+  min-height: 104px;
+  border-color: transparent;
+  background-color: var(--campo);
+  cursor: default;
+  animation: gh-esqueleto 1.2s ease-in-out infinite alternate;
+}
+
+@keyframes gh-esqueleto {
+  from {
+    opacity: 0.5;
+  }
+
+  to {
+    opacity: 1;
+  }
 }
 
 .escritorio .gh-repo-nombre {
@@ -1234,26 +1345,41 @@ body:has(.escritorio) .mode-language {
   -webkit-line-clamp: 2;
 }
 
-.gh-repo-lenguaje {
+.gh-repo-pie {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
+  gap: 4px 14px;
   color: var(--texto-2);
   font-size: 12px;
 }
 
+.gh-repo-dato {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
 .gh-punto {
+  flex: none;
   width: 10px;
   height: 10px;
   border-radius: 50%;
   background-color: var(--acento);
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .gh-en-vivo::before,
+  .gh-repo-esqueleto {
+    animation: none;
+  }
+}
+
 .li-perfil {
   display: flex;
   flex-direction: column;
   gap: 14px;
-  height: 100%;
+  min-height: 100%;
   padding: 16px 22px 18px;
   background-color: var(--ventana-2);
 }
@@ -1318,10 +1444,16 @@ body:has(.escritorio) .mode-language {
 
 .li-columnas {
   display: grid;
-  flex: 1;
   grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  align-items: start;
   gap: 14px;
-  min-height: 0;
+}
+
+.li-columna {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
 }
 
 .li-tarjeta {
@@ -1395,6 +1527,95 @@ body:has(.escritorio) .mode-language {
 .li-destacados small {
   color: var(--texto-2);
   font-size: 11.5px;
+}
+
+.li-lista,
+.li-pares {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.li-elemento {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  gap: 12px;
+  padding: 12px 0;
+}
+
+.li-elemento:first-child {
+  padding-top: 4px;
+}
+
+.li-elemento:last-child {
+  padding-bottom: 0;
+}
+
+.li-elemento + .li-elemento {
+  border-top: 1px solid var(--borde);
+}
+
+.li-logo {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 6px;
+  background-color: var(--portada);
+  color: var(--texto);
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.li-elemento h4 {
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.li-empresa,
+.li-fechas {
+  margin: 1px 0 0;
+  font-size: 12.5px;
+}
+
+.li-fechas {
+  color: var(--texto-2);
+  font-size: 12px;
+}
+
+.li-resumen {
+  margin: 6px 0 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+.li-tecnologias {
+  margin: 6px 0 0;
+  color: var(--texto-2);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.li-pares {
+  gap: 10px;
+}
+
+.li-pares li {
+  display: flex;
+  flex-direction: column;
+}
+
+.li-pares strong {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.li-pares span {
+  color: var(--texto-2);
+  font-size: 12px;
 }
 
 .perfil {
@@ -1787,6 +2008,10 @@ body:has(.escritorio) .mode-language {
 }
 
 @media screen and (max-width: 820px) {
+  .mascotas-escritorio {
+    height: 115px;
+  }
+
   .archivos-escritorio,
   .barra-menus,
   .barra-sistema,
@@ -1906,7 +2131,7 @@ body:has(.escritorio) .mode-language {
   }
 
   .gh-avatar {
-    grid-row: span 4;
+    grid-row: span 5;
   }
 
   .gh-lateral h2 {

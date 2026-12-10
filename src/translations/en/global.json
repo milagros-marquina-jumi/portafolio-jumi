@@ -109,12 +109,95 @@
         "alt-avatar": "Mila in 3D",
         "navegador-abrir-github": "Open on GitHub",
         "navegador-abrir-linkedin": "View profile on LinkedIn",
-        "navegador-repos": "Featured repositories",
+        "github-repos": "Public repositories",
+        "github-proyectos": "Portfolio projects",
+        "github-publico": "Public",
+        "github-en-vivo": "Live from GitHub",
+        "github-cargando": "Loading from GitHub…",
+        "github-sin-conexion": "GitHub didn't respond right now. Portfolio projects are below.",
+        "github-sin-repos": "No public repositories yet.",
+        "github-actualizado": "Updated {{cuando}}",
+        "github-estrellas_one": "{{count}} star",
+        "github-estrellas_other": "{{count}} stars",
+        "github-seguidores_one": "follower",
+        "github-seguidores_other": "followers",
+        "github-siguiendo": "following",
         "navegador-acerca": "About",
         "navegador-aptitudes": "Skills",
         "navegador-destacado": "Featured",
         "navegador-nota": "Preview inside the portfolio. The full page opens in a new tab.",
         "whatsapp-mensaje": "Hi Milagros, I saw your portfolio and I'd like to talk with you about a project."
+    },
+    "trayectoria": {
+        "experiencia": "Experience",
+        "educacion": "Education",
+        "certificaciones": "Licenses & certifications",
+        "idiomas": "Languages",
+        "aptitudes": "Skills: {{lista}}",
+        "por-proyectos": "Project-based",
+        "clientes_one": "Client: {{lista}}",
+        "clientes_other": "Clients: {{lista}}",
+        "anios_one": "{{count}} yr",
+        "anios_other": "{{count}} yrs",
+        "meses_one": "{{count}} mo",
+        "meses_other": "{{count}} mos",
+        "puesto": {
+            "interbank": {
+                "cargo": "Software Architect - Full-Stack Developer",
+                "resumen": "Designed and built Interbank's TDM platform from scratch, leading frontend, backend, architecture, security, DevOps and applied AI with a team of 5 developers."
+            },
+            "seidor": {
+                "cargo": "Senior Developer",
+                "resumen": "BanBif's new online banking: 30+ screens built from scratch for payments, transfers and cards, with Angular and microfrontends."
+            },
+            "sermaluc": {
+                "cargo": "Full-Stack Developer",
+                "resumen": "Modernized BCI's web platform for business clients across frontend and backend: microfrontends, bulk signing and 40+ components documented in Storybook."
+            },
+            "canvia": {
+                "cargo": "Full-Stack Analyst Programmer",
+                "resumen": "SUNAT's SOFIA virtual assistant and tax tracking system: 8 reactive Spring WebFlux microservices integrated with IBM Watson and an API Gateway."
+            },
+            "bbva": {
+                "cargo": "Developer Analyst",
+                "resumen": "Migrated 15+ monolithic services to microservices with zero downtime and modernized COBOL data into relational models on DB2."
+            },
+            "pisa-allianz": {
+                "cargo": "Full-Stack Developer",
+                "resumen": "Digital ecosystems built on microservices: the Electrolit Control Tower, an order manager, enterprise APIs and Jira Service Management apps."
+            },
+            "partner-tech": {
+                "cargo": "Web Application Developer",
+                "resumen": "Web solutions for public and private healthcare: a clinical system and an ERP with sales, HR, finance and logistics modules."
+            }
+        },
+        "estudio": {
+            "unmsm": {
+                "grado": "Bachelor's degree in Systems Engineering"
+            },
+            "cibertec": {
+                "grado": "Technical degree in Computing and IT",
+                "nota": "Top fifth of the class"
+            }
+        },
+        "certificado": {
+            "meta": "Front-End Developer",
+            "virginia": "Continuous Delivery & DevOps",
+            "austral": "Full Stack Web Development",
+            "docker": "Docker Essentials: A Developer Introduction",
+            "chatbots": "Build Your Own Chatbots",
+            "scrum": "Scrum Fundamentals Certified"
+        },
+        "idioma": {
+            "espanol": {
+                "nombre": "Spanish",
+                "nivel": "Native"
+            },
+            "ingles": {
+                "nombre": "English",
+                "nivel": "Intermediate"
+            }
+        }
     },
     "terminal": {
         "bienvenida": "Hi, I'm Mila. Type help to see the commands.",

@@ -1,5 +1,5 @@
 const TELEFONO_WHATSAPP = "51950135713";
-const USUARIO = "milagros-marquina-jumi";
+export const USUARIO = "milagros-marquina-jumi";
 
 export const PERFIL_GITHUB = `https://github.com/${USUARIO}`;
 export const PERFIL_LINKEDIN = `https://www.linkedin.com/in/${USUARIO}/`;
