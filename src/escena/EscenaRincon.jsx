@@ -1,16 +1,22 @@
 import { Canvas, createPortal, useFrame, useLoader, useThree } from "@react-three/fiber";
 import gsap from "gsap";
-import { useEffect, useMemo, useRef } from "react";
+import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { Box3, Color, MathUtils, Vector3 } from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import LimiteDeError from "../components/LimiteDeError";
 import { esPantallaPequena } from "../utils/soporte3D";
+import { prepararHorneado, unirHorneadoAlterno } from "./horneadoRincon";
 import IluminacionRincon from "./IluminacionRincon";
+import Mascotas from "./Mascotas";
 import { configurarCargador, EXPOSICION, RUTA_COHETE } from "./modelosEscena";
 import Personaje from "./Personaje";
 
-const RUTA_RINCON = new URL("../assets/models/rincon.glb", import.meta.url).href;
+const RUTAS_RINCON = {
+  dia: new URL("../assets/models/rincon-dia.glb", import.meta.url).href,
+  noche: new URL("../assets/models/rincon-noche.glb", import.meta.url).href,
+};
 const RUTA_PERSONAJE = new URL("../assets/models/personaje.glb", import.meta.url).href;
-const ARCHIVOS = [RUTA_RINCON, RUTA_PERSONAJE, RUTA_COHETE];
+const ARCHIVOS_CON_PROGRESO = 3;
 const FOV_HORIZONTAL_BASE = 39.6;
 const ASPECTO_BASE = 16 / 9;
 const DURACION_VUELO = 1.5;
@@ -62,7 +68,7 @@ function seguirProgreso(ruta, alProgreso) {
     progresoArchivos.set(ruta, evento.loaded / evento.total);
     let suma = 0;
     for (const valor of progresoArchivos.values()) suma += valor;
-    alProgreso?.(Math.min(0.99, suma / ARCHIVOS.length));
+    alProgreso?.(Math.min(0.99, suma / ARCHIVOS_CON_PROGRESO));
   };
 }
 
@@ -518,6 +524,18 @@ function CoheteMesita({ ancla, alProgreso, saltando, noche }) {
   );
 }
 
+function HorneadoAlterno({ ruta, horneado, escena }) {
+  const alterno = useLoader(GLTFLoader, ruta, configurarCargador);
+  const gl = useThree((estado) => estado.gl);
+
+  useEffect(() => {
+    const { texturas } = unirHorneadoAlterno(horneado, escena, alterno.scene);
+    for (const textura of texturas) gl.initTexture(textura);
+  }, [horneado, escena, alterno, gl]);
+
+  return null;
+}
+
 function Rincon({
   seccion,
   noche,
@@ -529,11 +547,14 @@ function Rincon({
   saludando,
   resaltada,
 }) {
+  const [temaBase] = useState(() => (noche ? "noche" : "dia"));
+  const rutaRincon = RUTAS_RINCON[temaBase];
+  const rutaAlterna = RUTAS_RINCON[temaBase === "noche" ? "dia" : "noche"];
   const rincon = useLoader(
     GLTFLoader,
-    RUTA_RINCON,
+    rutaRincon,
     configurarCargador,
-    seguirProgreso(RUTA_RINCON, alProgreso)
+    seguirProgreso(rutaRincon, alProgreso)
   );
   const personaje = useLoader(
     GLTFLoader,
@@ -542,24 +563,31 @@ function Rincon({
     seguirProgreso(RUTA_PERSONAJE, alProgreso)
   );
 
-  const preparado = useMemo(() => {
-    rincon.scene.traverse((objeto) => {
-      if (!objeto.isMesh) return;
-      objeto.castShadow = true;
-      objeto.receiveShadow = true;
-    });
-    const anclaCohete = rincon.scene.getObjectByName("Interactivo_Cohete");
-    return {
+  const preparado = useMemo(
+    () => ({
+      horneado: prepararHorneado(rincon.scene, temaBase),
       principal: posePrincipal(rincon.scene),
-      anclaCohete,
+      anclaCohete: rincon.scene.getObjectByName("Interactivo_Cohete"),
       anclaPersonaje: rincon.scene.getObjectByName("Ancla_Personaje"),
-    };
-  }, [rincon]);
+    }),
+    [rincon, temaBase]
+  );
 
   const pantalla = useMemo(
     () => personaje.scene.getObjectByName("PJ_Laptop_Pantalla"),
     [personaje]
   );
+
+  const tamano = useThree((estado) => estado.size);
+  const vistaReferencia = useMemo(() => {
+    if (!preparado.principal) return null;
+    const aspecto = tamano.width / tamano.height;
+    return {
+      ...poseInicio(preparado.principal, encuadreDe(tamano), ACERCAMIENTO_INICIAL, 0),
+      fov: fovVertical(aspecto),
+      aspecto,
+    };
+  }, [preparado, tamano]);
 
   useEffect(() => {
     alProgreso?.(1);
@@ -591,7 +619,7 @@ function Rincon({
 
   return (
     <>
-      <IluminacionRincon escena={rincon.scene} noche={noche} />
+      <IluminacionRincon escena={rincon.scene} horneado={preparado.horneado} noche={noche} />
       <group onPointerOver={alPasar} onPointerOut={alSalir} onClick={alPulsar}>
         <primitive object={rincon.scene} />
         {preparado.anclaPersonaje ? (
@@ -604,6 +632,19 @@ function Rincon({
           />
         ) : null}
       </group>
+      <LimiteDeError nombre="Mascotas" alternativa={null}>
+        <Mascotas
+          escena={rincon.scene}
+          noche={noche}
+          vista={vistaReferencia}
+          alPasarSeccion={alPasarSeccion}
+        />
+      </LimiteDeError>
+      <LimiteDeError nombre="Horneado alterno del rincón" alternativa={null}>
+        <Suspense fallback={null}>
+          <HorneadoAlterno ruta={rutaAlterna} horneado={preparado.horneado} escena={rincon.scene} />
+        </Suspense>
+      </LimiteDeError>
       {preparado.anclaCohete ? (
         <CoheteMesita
           ancla={preparado.anclaCohete}

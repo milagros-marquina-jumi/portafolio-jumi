@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import IconoGithub from "/assets/svg/github.svg";
@@ -43,6 +43,8 @@ import {
   ventanaSuperior,
 } from "./ventanasEscritorio";
 import "./escritorio.css";
+
+const MascotasEscritorio = lazy(() => import("./MascotasEscritorio"));
 
 const APLICACIONES = [
   { id: "proyectos", Icono: IconoCarpeta, color: "#e7a83b", principal: true },
@@ -374,6 +376,12 @@ function Escritorio() {
           })}
         </Ventana>
       ))}
+
+      {escenaActiva ? (
+        <Suspense fallback={null}>
+          <MascotasEscritorio noche={tema === "dark"} />
+        </Suspense>
+      ) : null}
 
       <nav className="dock" aria-label={t("escritorio.dock")}>
         <ul>

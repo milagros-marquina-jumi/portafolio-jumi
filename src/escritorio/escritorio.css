@@ -633,6 +633,33 @@ body:has(.escritorio) .mode-language {
   }
 }
 
+.mascotas-escritorio {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 7000;
+  height: 150px;
+  pointer-events: none;
+}
+
+.mascotas-escritorio .mascotas-lienzo,
+.mascotas-escritorio canvas {
+  pointer-events: none;
+}
+
+.mascota-boton {
+  position: absolute;
+  top: 0;
+  left: 0;
+  padding: 0;
+  border: none;
+  border-radius: 40%;
+  background-color: transparent;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
 .launchpad {
   position: absolute;
   inset: 0;
