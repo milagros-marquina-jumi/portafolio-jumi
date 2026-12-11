@@ -44,6 +44,8 @@ const ENCUADRES = {
   },
 };
 const ACERCAMIENTO_INICIAL = 0.12;
+const ACERCAMIENTO_MINIMO = -0.3;
+const ORBITA_ALEJADA = 0.3;
 const SENSIBILIDAD_RUEDA = 0.0009;
 const SENSIBILIDAD_ARRASTRE = 0.0035;
 const SENSIBILIDAD_PELLIZCO = 0.004;
@@ -171,11 +173,17 @@ function poseInicio(principal, encuadre, acercamiento, orbita, inclinacion = 0) 
 }
 
 function limitarAcercamiento(valor) {
-  return MathUtils.clamp(valor, 0, 1);
+  return MathUtils.clamp(valor, ACERCAMIENTO_MINIMO, 1);
 }
 
-function limitarOrbita(valor) {
-  return MathUtils.clamp(valor, ORBITA_MIN, ORBITA_MAX);
+function limitarOrbita(valor, acercamiento = 1) {
+  const avance = MathUtils.clamp(
+    (acercamiento - ACERCAMIENTO_MINIMO) / (ACERCAMIENTO_INICIAL - ACERCAMIENTO_MINIMO),
+    0,
+    1
+  );
+  const factor = MathUtils.lerp(ORBITA_ALEJADA, 1, avance);
+  return MathUtils.clamp(valor, ORBITA_MIN * factor, ORBITA_MAX * factor);
 }
 
 function ahoraEnSegundos() {
@@ -242,7 +250,10 @@ function useControlInicio(activo, lienzo) {
     const moverArrastre = (puntero) => {
       const c = control.current;
       const ahora = ahoraEnSegundos();
-      const nueva = limitarOrbita(gesto.orbita - (puntero.x - gesto.x) * SENSIBILIDAD_ARRASTRE);
+      const nueva = limitarOrbita(
+        gesto.orbita - (puntero.x - gesto.x) * SENSIBILIDAD_ARRASTRE,
+        c.acercamiento
+      );
       const instante = (nueva - c.orbita) / Math.max(0.008, ahora - gesto.tiempo);
       c.inercia += (instante - c.inercia) * 0.5;
       c.orbita = nueva;
@@ -303,9 +314,10 @@ function useControlInicio(activo, lienzo) {
 
 function avanzarControl(c, s, delta, tiempo) {
   if (!c.arrastrando && Math.abs(c.inercia) > 0.001) {
-    c.orbita = limitarOrbita(c.orbita + c.inercia * delta);
+    c.orbita = limitarOrbita(c.orbita + c.inercia * delta, c.acercamiento);
     c.inercia *= Math.exp(-delta * FRENADO_INERCIA);
   }
+  c.orbita = limitarOrbita(c.orbita, c.acercamiento);
   const quieto = ahoraEnSegundos() - c.ultimaInteraccion > ESPERA_DERIVA;
   const deriva = quieto ? Math.sin(tiempo * 0.16) * AMPLITUD_DERIVA : 0;
   const paso = Math.min(1, delta * SUAVIDAD_CAMARA);
