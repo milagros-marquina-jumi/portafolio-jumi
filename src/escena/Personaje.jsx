@@ -1,6 +1,14 @@
 import { createPortal, useFrame } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
-import { Euler, MathUtils, Mesh, MeshBasicMaterial, Quaternion, Vector3 } from "three";
+import {
+  BufferAttribute,
+  Euler,
+  MathUtils,
+  Mesh,
+  MeshBasicMaterial,
+  Quaternion,
+  Vector3,
+} from "three";
 import FondoDia from "../assets/img/fondo-escritorio.webp";
 import FondoNoche from "../assets/img/fondo-escritorio-noche.webp";
 import {
@@ -39,6 +47,21 @@ const PAUSA_ACCION_MIN = 5;
 const PAUSA_ACCION_VARIACION = 5;
 const ESPERA_MIRADA_LIBRE = 3.5;
 
+function asegurarUVPlanas(geometria) {
+  if (geometria.attributes.uv) return;
+  geometria.computeBoundingBox();
+  const { min, max } = geometria.boundingBox;
+  const ancho = max.x - min.x || 1;
+  const alto = max.y - min.y || 1;
+  const posiciones = geometria.attributes.position;
+  const uv = new Float32Array(posiciones.count * 2);
+  for (let i = 0; i < posiciones.count; i += 1) {
+    uv[i * 2] = (posiciones.getX(i) - min.x) / ancho;
+    uv[i * 2 + 1] = (max.y - posiciones.getY(i)) / alto;
+  }
+  geometria.setAttribute("uv", new BufferAttribute(uv, 2));
+}
+
 function prepararMallas(escena) {
   if (escena.userData.preparada) return;
   escena.userData.preparada = true;
@@ -47,6 +70,7 @@ function prepararMallas(escena) {
     if (!objeto.isMesh) return;
     const nombre = objeto.name;
     if (nombre.startsWith("PJ_Laptop_Pantalla")) {
+      asegurarUVPlanas(objeto.geometry);
       const dia = texturaEscritorio(FondoDia, false);
       const noche = texturaEscritorio(FondoNoche, true);
       objeto.material = new MeshBasicMaterial({ map: dia, toneMapped: false });

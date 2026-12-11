@@ -31,12 +31,16 @@ const DESDE_PANTALLA = new Vector3(0.1, 0.16, 0.74);
 const ARRIBA = new Vector3(0, 1, 0);
 const ENCUADRES = {
   ancho: {
+    objetivoAlejado: new Vector3(-0.325, 0.455, -0.715),
+    distanciaAlejada: 1.975,
     objetivoLejano: new Vector3(-0.25, 0.35, -0.55),
     distanciaLejana: 1.75,
     objetivoCerca: new Vector3(0, 0, 0),
     distanciaCerca: 1,
   },
   vertical: {
+    objetivoAlejado: new Vector3(-0.77, -0.16, -0.15),
+    distanciaAlejada: 1.28,
     objetivoLejano: new Vector3(0.08, -0.26, 0.08),
     distanciaLejana: 0.68,
     objetivoCerca: new Vector3(0.1, -0.24, 0.12),
@@ -161,10 +165,22 @@ function poseInicio(principal, encuadre, acercamiento, orbita, inclinacion = 0) 
   const posicionLejana = objetivoLejano
     .clone()
     .addScaledVector(brazoBase, encuadre.distanciaLejana);
-  const objetivoCerca = principal.objetivo.clone().add(encuadre.objetivoCerca);
-  const posicionCerca = objetivoCerca.clone().addScaledVector(brazoBase, encuadre.distanciaCerca);
-  const objetivo = objetivoLejano.lerp(objetivoCerca, acercamiento);
-  const posicion = posicionLejana.lerp(posicionCerca, acercamiento);
+  let objetivo;
+  let posicion;
+  if (acercamiento >= 0) {
+    const objetivoCerca = principal.objetivo.clone().add(encuadre.objetivoCerca);
+    const posicionCerca = objetivoCerca.clone().addScaledVector(brazoBase, encuadre.distanciaCerca);
+    objetivo = objetivoLejano.lerp(objetivoCerca, acercamiento);
+    posicion = posicionLejana.lerp(posicionCerca, acercamiento);
+  } else {
+    const objetivoAlejado = principal.objetivo.clone().add(encuadre.objetivoAlejado);
+    const posicionAlejada = objetivoAlejado
+      .clone()
+      .addScaledVector(brazoBase, encuadre.distanciaAlejada);
+    const alejamiento = acercamiento / ACERCAMIENTO_MINIMO;
+    objetivo = objetivoLejano.lerp(objetivoAlejado, alejamiento);
+    posicion = posicionLejana.lerp(posicionAlejada, alejamiento);
+  }
   const brazo = posicion.sub(objetivo).applyAxisAngle(ARRIBA, orbita);
   if (inclinacion) {
     brazo.applyAxisAngle(new Vector3().crossVectors(brazo, ARRIBA).normalize(), inclinacion);
