@@ -1,5 +1,5 @@
 import { Canvas, useFrame, useLoader, useThree } from "@react-three/fiber";
-import { Suspense, useLayoutEffect, useMemo, useRef } from "react";
+import { Suspense, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { AnimationMixer, Color, Vector3 } from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
@@ -8,7 +8,11 @@ import LimiteDeError from "../components/LimiteDeError";
 import { configurarCargador, EXPOSICION } from "../escena/modelosEscena";
 import { crearAnimador } from "../escena/perros/animadorPerro";
 import { PERROS } from "../escena/perros/datosPerros";
-import { crearNavegadorEscritorio } from "../escena/perros/navegadorEscritorio";
+import {
+  crearNavegadorEscritorio,
+  mismaZona,
+  zonaLibreEscritorio,
+} from "../escena/perros/navegadorEscritorio";
 import { crearPaseo } from "../escena/perros/paseoPerro";
 import { RUTAS_PERROS } from "../escena/perros/rutasPerros";
 import { ajustarSombra, crearSombra, huellasPorPostura } from "../escena/perros/sombraPerro";
@@ -16,8 +20,7 @@ import { esPantallaPequena } from "../utils/soporte3D";
 
 const ESCALA = 115;
 const ESCALA_MOVIL = 85;
-const SUELO_PX = 14;
-const MARGEN_LATERAL = 0.35;
+const ALTO_LIBRE = 1.2;
 const ENTRADA = 0.7;
 const ESPERA_ENTRADA = [0.6, 1.8, 3.2];
 const PASO_MAXIMO = 0.1;
@@ -41,11 +44,6 @@ const LUCES = {
     intensidad: 1.1,
   },
 };
-
-function limitesPara(ancho, escala) {
-  const mitad = ancho / escala / 2;
-  return [-mitad + MARGEN_LATERAL, mitad - MARGEN_LATERAL];
-}
 
 function prepararCopia(original) {
   const copia = clone(original);
@@ -75,7 +73,37 @@ function colocarBoton(boton, cuerpo, huella, camara, tamano, escala) {
   boton.style.transform = `translate(${x - ancho / 2}px, ${y - alto / 2}px)`;
 }
 
-function CamaraEscritorio({ escala, limites }) {
+function useZonaLibre(seccion, dock, escala, limites) {
+  const [zona, setZona] = useState(null);
+
+  useLayoutEffect(() => {
+    const elemento = seccion.current;
+    if (!elemento) return undefined;
+    const medir = () => {
+      const siguiente = zonaLibreEscritorio({
+        lienzo: elemento.getBoundingClientRect(),
+        dock: dock?.current?.getBoundingClientRect() ?? null,
+        escala,
+      });
+      limites.actual = siguiente.actual;
+      limites.tramos = siguiente.tramos;
+      setZona((anterior) => (mismaZona(anterior, siguiente) ? anterior : siguiente));
+    };
+    medir();
+    const observador = new ResizeObserver(medir);
+    observador.observe(elemento);
+    if (dock?.current) observador.observe(dock.current);
+    window.addEventListener("resize", medir);
+    return () => {
+      observador.disconnect();
+      window.removeEventListener("resize", medir);
+    };
+  }, [seccion, dock, escala, limites]);
+
+  return zona;
+}
+
+function CamaraEscritorio({ escala, suelo }) {
   const camara = useThree((estado) => estado.camera);
   const tamano = useThree((estado) => estado.size);
 
@@ -85,13 +113,12 @@ function CamaraEscritorio({ escala, limites }) {
     camara.lookAt(OBJETIVO_CAMARA);
     camara.updateProjectionMatrix();
     camara.updateMatrixWorld(true);
-    const suelo = new Vector3(0, 0, 0).project(camara);
-    const actual = ((1 - suelo.y) / 2) * tamano.height;
+    const origen = new Vector3(0, 0, 0).project(camara);
+    const actual = ((1 - origen.y) / 2) * tamano.height;
     const arriba = new Vector3(0, 1, 0).applyQuaternion(camara.quaternion);
-    camara.position.addScaledVector(arriba, (tamano.height - SUELO_PX - actual) / escala);
+    camara.position.addScaledVector(arriba, (tamano.height - suelo - actual) / escala);
     camara.updateMatrixWorld(true);
-    limites.actual = limitesPara(tamano.width, escala);
-  }, [camara, tamano, escala, limites]);
+  }, [camara, tamano, escala, suelo]);
 
   return null;
 }
@@ -163,7 +190,7 @@ function PerroEscritorio({ perro, carril, lado, orden, mundo }) {
     perros.set(perro, cuerpo);
     const paseo = crearPaseo({
       animador: piezas.animador,
-      navegador: crearNavegadorEscritorio({ limites, perros, propio: perro, carril }),
+      navegador: crearNavegadorEscritorio({ limites, perros, propio: perro, carril, lado }),
       datos,
       cuerpo,
       inicio: { restante: ESPERA_ENTRADA[orden] ?? 1, siguiente: "pasear" },
@@ -197,8 +224,9 @@ function PerroEscritorio({ perro, carril, lado, orden, mundo }) {
   return <primitive object={escena} />;
 }
 
-function MascotasEscritorio({ noche }) {
+function MascotasEscritorio({ noche, dock }) {
   const [t] = useTranslation("global");
+  const seccion = useRef(null);
   const botones = useRef({});
   const reacciones = useRef({});
   const mundo = useMemo(() => {
@@ -206,39 +234,48 @@ function MascotasEscritorio({ noche }) {
     return {
       escala,
       perros: new Map(),
-      limites: { actual: limitesPara(window.innerWidth, escala) },
+      limites: { actual: [0, 0], tramos: null },
       botones,
       reacciones,
     };
   }, []);
+  const zona = useZonaLibre(seccion, dock, mundo.escala, mundo.limites);
+  const alto = zona ? zona.suelo + ALTO_LIBRE * mundo.escala : undefined;
 
   return (
-    <section className="mascotas-escritorio" aria-label={t("escritorio.mascotas")}>
+    <section
+      ref={seccion}
+      className="mascotas-escritorio"
+      style={alto ? { height: `${Math.round(alto)}px` } : undefined}
+      aria-label={t("escritorio.mascotas")}
+    >
       <LimiteDeError nombre="Mascotas del escritorio" alternativa={null}>
-        <Canvas
-          className="mascotas-lienzo"
-          orthographic
-          dpr={[1, 1.5]}
-          camera={{ position: POSICION_CAMARA.toArray(), zoom: mundo.escala, near: 0.1, far: 40 }}
-          gl={{ antialias: true, alpha: true }}
-          onCreated={({ gl }) => {
-            gl.toneMappingExposure = EXPOSICION;
-          }}
-        >
-          <CamaraEscritorio escala={mundo.escala} limites={mundo.limites} />
-          <LucesEscritorio noche={noche} />
-          {PERROS_ESCRITORIO.map(({ perro, carril, lado }, orden) => (
-            <Suspense key={perro} fallback={null}>
-              <PerroEscritorio
-                perro={perro}
-                carril={carril}
-                lado={lado}
-                orden={orden}
-                mundo={mundo}
-              />
-            </Suspense>
-          ))}
-        </Canvas>
+        {zona ? (
+          <Canvas
+            className="mascotas-lienzo"
+            orthographic
+            dpr={[1, 1.5]}
+            camera={{ position: POSICION_CAMARA.toArray(), zoom: mundo.escala, near: 0.1, far: 40 }}
+            gl={{ antialias: true, alpha: true }}
+            onCreated={({ gl }) => {
+              gl.toneMappingExposure = EXPOSICION;
+            }}
+          >
+            <CamaraEscritorio escala={mundo.escala} suelo={zona.suelo} />
+            <LucesEscritorio noche={noche} />
+            {PERROS_ESCRITORIO.map(({ perro, carril, lado }, orden) => (
+              <Suspense key={perro} fallback={null}>
+                <PerroEscritorio
+                  perro={perro}
+                  carril={carril}
+                  lado={lado}
+                  orden={orden}
+                  mundo={mundo}
+                />
+              </Suspense>
+            ))}
+          </Canvas>
+        ) : null}
       </LimiteDeError>
       {PERROS_ESCRITORIO.map(({ perro }) => (
         <button

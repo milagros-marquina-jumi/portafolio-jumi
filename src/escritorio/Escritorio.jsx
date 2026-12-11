@@ -221,6 +221,7 @@ function tituloVentana(id, t, proyectos) {
 
 function Escritorio() {
   const [t, i18n] = useTranslation("global");
+  const dock = useRef(null);
   const { pathname: ruta } = useLocation();
   const navegar = useNavigate();
   const escenaActiva = useEscenaActiva();
@@ -379,11 +380,11 @@ function Escritorio() {
 
       {escenaActiva ? (
         <Suspense fallback={null}>
-          <MascotasEscritorio noche={tema === "dark"} />
+          <MascotasEscritorio noche={tema === "dark"} dock={dock} />
         </Suspense>
       ) : null}
 
-      <nav className="dock" aria-label={t("escritorio.dock")}>
+      <nav ref={dock} className="dock" aria-label={t("escritorio.dock")}>
         <ul>
           {APLICACIONES.map((app) => (
             <li key={app.id} className={app.principal ? undefined : "dock-secundaria"}>

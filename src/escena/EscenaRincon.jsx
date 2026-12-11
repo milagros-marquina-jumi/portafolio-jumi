@@ -25,6 +25,8 @@ const AMPLITUD_PARALAJE = 0.045;
 const SUAVIDAD_PARALAJE = 2.5;
 const ESCALA_COHETE = 0.7;
 const DURACION_SALTO = 0.9;
+const GIRO_COHETE = 0.6;
+const VUELTA = Math.PI * 2;
 const DESDE_PANTALLA = new Vector3(0.1, 0.16, 0.74);
 const ARRIBA = new Vector3(0, 1, 0);
 const ENCUADRES = {
@@ -490,7 +492,7 @@ function CoheteMesita({ ancla, alProgreso, saltando, noche }) {
   );
   const materiales = useMemo(() => materialesCohete(cohete.scene), [cohete]);
   const grupo = useRef(null);
-  const estado = useRef({ salto: 0, proximo: 5, noche: noche ? 1 : 0 });
+  const estado = useRef({ salto: 0, proximo: 5, noche: noche ? 1 : 0, giro: 0 });
 
   useFrame(({ clock }, delta) => {
     const g = grupo.current;
@@ -511,7 +513,9 @@ function CoheteMesita({ ancla, alProgreso, saltando, noche }) {
     const aplaste = p > 0 && p < 0.18 ? 1 - Math.sin((p / 0.18) * Math.PI) * 0.14 : 1;
     g.position.y = p > 0 ? Math.sin(Math.PI * Math.min(1, p * 1.15)) * 0.08 : 0;
     g.rotation.z = p > 0 ? Math.sin(p * Math.PI * 4) * 0.09 * (1 - p) : 0;
-    g.rotation.y = Math.sin(t * 0.5) * 0.35;
+    s.giro = (s.giro + delta * GIRO_COHETE) % VUELTA;
+    const vueltaDelSalto = p > 0 ? p * p * (3 - 2 * p) * VUELTA : 0;
+    g.rotation.y = s.giro + vueltaDelSalto;
     const lateral = ESCALA_COHETE * (1 + (1 - aplaste) * 0.6);
     g.scale.set(lateral, ESCALA_COHETE * aplaste, lateral);
   });

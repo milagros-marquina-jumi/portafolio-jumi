@@ -2,6 +2,11 @@ import { describe, expect, it } from "vitest";
 import { desplazamientoDeRaiz } from "../escena/perros/animadorPerro";
 import { ACTIVIDADES, elegirActividad, reaccionAlClic } from "../escena/perros/cerebroPerro";
 import { PERROS, POSTURA_DE_CLIP } from "../escena/perros/datosPerros";
+import {
+  crearNavegadorEscritorio,
+  mismaZona,
+  zonaLibreEscritorio,
+} from "../escena/perros/navegadorEscritorio";
 import { crearPaseo } from "../escena/perros/paseoPerro";
 import { crearSuelo } from "../escena/perros/sueloRincon";
 
@@ -245,5 +250,95 @@ describe("paseo de un perro", () => {
     expect(animador.postura).toBe("pie");
     expect(["Jugar", "Cola"]).toContain(animador.estado.clip);
     expect(Math.abs(cuerpo.yaw)).toBeLessThan(0.15);
+  });
+});
+
+describe("perros del escritorio y el dock", () => {
+  const ESCALA = 115;
+  const dockDe = (anchoPantalla, anchoDock, alto = 980) => ({
+    left: (anchoPantalla - anchoDock) / 2,
+    right: (anchoPantalla + anchoDock) / 2,
+    top: alto - 8 - 64,
+    width: anchoDock,
+  });
+  const lienzoDe = (ancho, alto = 980) => ({ left: 0, width: ancho, bottom: alto });
+
+  it("en pantalla ancha cada lado tiene su tramo y ninguno pisa el dock", () => {
+    const dock = dockDe(1920, 570);
+    const zona = zonaLibreEscritorio({ lienzo: lienzoDe(1920), dock, escala: ESCALA });
+    expect(zona.suelo).toBe(14);
+    const bordeIzquierdo = (dock.left - 960) / ESCALA;
+    const bordeDerecho = (dock.right - 960) / ESCALA;
+    expect(zona.tramos[-1][1]).toBeLessThan(bordeIzquierdo);
+    expect(zona.tramos[1][0]).toBeGreaterThan(bordeDerecho);
+  });
+
+  it("si no caben a los lados, el suelo sube por encima del dock", () => {
+    const dock = dockDe(390, 300, 700);
+    const zona = zonaLibreEscritorio({ lienzo: lienzoDe(390, 700), dock, escala: 85 });
+    expect(zona.tramos).toBeNull();
+    expect(zona.suelo).toBeGreaterThanOrEqual(700 - dock.top);
+  });
+
+  it("sin dock usan todo el ancho", () => {
+    const zona = zonaLibreEscritorio({ lienzo: lienzoDe(1280), dock: null, escala: ESCALA });
+    expect(zona).toMatchObject({ suelo: 14, tramos: null });
+    expect(zona.actual[1]).toBeCloseTo(1280 / ESCALA / 2 - 0.35);
+  });
+
+  it("los destinos de cada perro se quedan en su lado del dock", () => {
+    const limites = zonaLibreEscritorio({
+      lienzo: lienzoDe(1920),
+      dock: dockDe(1920, 570),
+      escala: ESCALA,
+    });
+    const perros = new Map([
+      ["copito", { x: -6, z: 0 }],
+      ["milo", { x: 6, z: 0 }],
+    ]);
+    const aleatorio = semilla(7);
+    for (const [perro, lado] of [
+      ["copito", -1],
+      ["milo", 1],
+    ]) {
+      const navegador = crearNavegadorEscritorio({
+        limites,
+        perros,
+        propio: perro,
+        carril: 0,
+        lado,
+        aleatorio,
+      });
+      const [minimo, maximo] = limites.tramos[lado];
+      for (const destino of ["libre", "lejos", "compania", "rincon"]) {
+        for (let i = 0; i < 20; i += 1) {
+          const punto = navegador.destino({ destino }, perros.get(perro));
+          expect(punto.x).toBeGreaterThanOrEqual(minimo);
+          expect(punto.x).toBeLessThanOrEqual(maximo);
+        }
+      }
+      const rincon = navegador.destino({ destino: "rincon" }, perros.get(perro));
+      expect(Math.sign(rincon.x)).toBe(lado);
+    }
+  });
+
+  it("no cambia de zona por diferencias de unos pocos píxeles", () => {
+    const base = zonaLibreEscritorio({
+      lienzo: lienzoDe(1920),
+      dock: dockDe(1920, 570),
+      escala: ESCALA,
+    });
+    const casi = zonaLibreEscritorio({
+      lienzo: lienzoDe(1920),
+      dock: dockDe(1920, 580),
+      escala: ESCALA,
+    });
+    const otra = zonaLibreEscritorio({
+      lienzo: lienzoDe(900),
+      dock: dockDe(900, 570),
+      escala: ESCALA,
+    });
+    expect(mismaZona(base, casi)).toBe(true);
+    expect(mismaZona(base, otra)).toBe(false);
   });
 });
