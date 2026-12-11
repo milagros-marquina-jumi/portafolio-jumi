@@ -534,8 +534,14 @@
   .bienvenida-panel {
     right: 1rem;
     bottom: 1.2rem;
-    width: min(64vw, 19rem);
+    align-items: flex-end;
+    width: min(56vw, 15rem);
     gap: 0.7rem;
+    text-align: right;
+  }
+
+  .bienvenida-acciones {
+    justify-content: flex-end;
   }
 
   .bienvenida-pasos {

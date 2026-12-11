@@ -2028,6 +2028,20 @@ body:has(.escritorio) .mode-language {
 }
 
 @media screen and (max-width: 820px) {
+  .finder-herramientas {
+    flex-wrap: wrap;
+  }
+
+  .finder-buscar {
+    flex: 1 0 100%;
+    order: 1;
+    width: auto;
+  }
+
+  .mascotas-escritorio {
+    z-index: 5;
+  }
+
   .mascotas-escritorio {
     height: 115px;
   }

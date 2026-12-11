@@ -1,10 +1,10 @@
 import { Raycaster, Vector3 } from "three";
 
 const ALTURA_VISTA = 0.18;
-const MARGEN_X = 0.72;
-const MARGEN_ARRIBA = 0.45;
-const MARGEN_ABAJO = 0.7;
-const MARGEN_PIES = 0.55;
+const MARGENES = {
+  ancho: { x: 0.72, arriba: 0.45, abajo: 0.7, pies: 0.55 },
+  vertical: { x: 0.8, arriba: 0.5, abajo: 0.3, pies: 0.4 },
+};
 const PASILLO_MILA = 0.5;
 const DISTANCIA_MINIMA_CAMARA = 0.9;
 const HOLGURA_EXTRA = 0.04;
@@ -96,12 +96,13 @@ export function crearNavegadorRincon({
     if (tapaAMila(x, z, camara)) return false;
     punto.set(x, suelo.alturaEn(x, z) + ALTURA_VISTA, z);
     if (punto.distanceTo(camara.position) < DISTANCIA_MINIMA_CAMARA) return false;
+    const margen = referencia.vertical ? MARGENES.vertical : MARGENES.ancho;
     proyectado.copy(punto).project(camara);
-    if (proyectado.z > 1 || Math.abs(proyectado.x) > MARGEN_X) return false;
-    if (proyectado.y > MARGEN_ARRIBA || proyectado.y < -MARGEN_ABAJO) return false;
+    if (proyectado.z > 1 || Math.abs(proyectado.x) > margen.x) return false;
+    if (proyectado.y > margen.arriba || proyectado.y < -margen.abajo) return false;
     punto.y = suelo.alturaEn(x, z);
     proyectado.copy(punto).project(camara);
-    return proyectado.y >= -MARGEN_PIES;
+    return proyectado.y >= -margen.pies;
   }
 
   function despejado(x, z) {

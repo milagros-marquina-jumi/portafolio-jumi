@@ -24,6 +24,7 @@ import { ajustarSombra, crearSombra, huellasPorPostura, NOMBRE_SOMBRA } from "./
 import { crearSuelo } from "./perros/sueloRincon";
 
 const CAPA_CAJAS = 1;
+const ASPECTO_VERTICAL = 0.85;
 const DURACION_APARICION = 0.75;
 const RETRASO_ENTRE_PERROS = 0.2;
 const PASO_MAXIMO = 0.1;
@@ -318,6 +319,7 @@ function Mascotas({ escena, noche, vista, alPasarSeccion }) {
 
   useEffect(() => {
     referencia.camara = camaraDeVista(vista);
+    referencia.vertical = Boolean(vista && vista.aspecto < ASPECTO_VERTICAL);
   }, [vista, referencia]);
 
   useEffect(() => {
