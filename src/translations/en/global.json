@@ -3,13 +3,211 @@
         "title": "About me",
         "description": "Software Architect and Full-Stack Engineer with over 6 years designing and building enterprise platforms from scratch in banking, healthcare, telecommunications and technology. I lead end-to-end architecture decisions —frontend, backend, cloud, security and generative AI— focused on scalability, maintainability and user experience. Systems Engineering degree from Universidad Nacional Mayor de San Marcos.",
         "my-skills": "My skills",
-        "see-projects": "See Projects",
-        "download-cv": "Download CV"
+        "see-projects": "See Projects"
     },
     "home-page": {
         "title": "Hi, I'm",
         "description": "I design and build enterprise platforms end to end: microfrontends with Angular and React, microservices with Java and Node.js, hexagonal and event-driven architecture, and applied generative AI with RAG and agents.",
         "btn-see-more": "See more"
+    },
+    "escena": {
+        "menu": "Portfolio menu",
+        "portafolio": "Portfolio",
+        "rol": "Software Architect & Full-Stack Engineer",
+        "texto": "I design and build enterprise platforms end to end, with applied generative AI.",
+        "estado": "Mila is coding",
+        "pista": "Scroll to get closer, drag to look around and tap the laptop to come in",
+        "volver": "Back to my corner",
+        "etiqueta-proyectos": "My projects",
+        "etiqueta-sobre-mi": "Who I am",
+        "etiqueta-contacto": "Write to me",
+        "etiqueta-tema": "Turn the lamp on or off",
+        "etiqueta-personaje": "Hi! I'm Mila",
+        "etiqueta-perro-copito": "Copito · say hi!",
+        "etiqueta-perro-milo": "Milo · say hi!",
+        "etiqueta-perro-cerecita": "Cerecita · say hi!",
+        "pista-tactil": "Drag to turn and zoom in, tap the laptop to come in",
+        "musica-encender": "Play music",
+        "musica-apagar": "Stop music",
+        "estado-musica": "Mila is coding to music"
+    },
+    "bienvenida": {
+        "titulo": "Hi, I'm Mila",
+        "cargando": "Loading the corner",
+        "paso-1": "Booting up the laptop...",
+        "paso-2": "Tidying up the desktop...",
+        "paso-3": "Brewing the coffee...",
+        "paso-4": "Fluffing the beanbag...",
+        "paso-5": "Watering the plants...",
+        "con-musica": "With music",
+        "sin-musica": "No music",
+        "lista": "All set. Come on in.",
+        "entrar": "Enter",
+        "saludo": "Hi,",
+        "nombre": "I'm Mila.",
+        "secuencia": "Launch sequence",
+        "destino": "Destination: my corner"
+    },
+    "escritorio": {
+        "app-escritorio": "Desktop",
+        "mascotas": "Desktop pets",
+        "acariciar-copito": "Pet Copito",
+        "acariciar-milo": "Pet Milo",
+        "acariciar-cerecita": "Pet Cerecita",
+        "app-proyectos": "Projects",
+        "app-sobre-mi": "About me",
+        "app-correo": "Mail",
+        "app-terminal": "Terminal",
+        "titulo-proyectos": "Projects",
+        "titulo-sobre-mi": "About me",
+        "titulo-correo": "New message",
+        "titulo-terminal": "mila — zsh — 80×24",
+        "minimizar": "Minimize",
+        "maximizar": "Zoom",
+        "cerrar": "Close window",
+        "mostrar-aplicaciones": "Launchpad",
+        "menu-marca": "Mila menu",
+        "cerrar-menu": "Close menu",
+        "acerca-de": "About Mila",
+        "menus": "Menus",
+        "idioma": "Language",
+        "tema-claro": "Light mode",
+        "tema-oscuro": "Dark mode",
+        "inicio": "Home",
+        "iconos": "Desktop icons",
+        "dock": "Dock",
+        "favoritos": "Favorites",
+        "etiquetas": "Tags",
+        "atras": "Back",
+        "adelante": "Forward",
+        "vista": "View",
+        "vista-iconos": "View as icons",
+        "vista-lista": "View as list",
+        "columna-nombre": "Name",
+        "columna-tipo": "Kind",
+        "columna-tecnologias": "Technologies",
+        "elementos": "{{n}} items",
+        "carpeta-todos": "All",
+        "carpeta-web": "Web",
+        "carpeta-movil": "Mobile",
+        "sitio-web": "Website",
+        "mensaje-nuevo": "New message",
+        "alt-saludando": "3D Mila standing and waving",
+        "alt-senalando": "3D Mila pointing at the form",
+        "habilidades-lenguajes": "Languages",
+        "habilidades-frontend": "Frontend",
+        "habilidades-backend": "Backend",
+        "habilidades-datos-nube-ia": "Data, cloud and AI",
+        "correo-para": "To:",
+        "correo-de": "From:",
+        "correo-respuesta": "Reply to:",
+        "app-github": "GitHub",
+        "app-linkedin": "LinkedIn",
+        "app-whatsapp": "WhatsApp",
+        "titulo-github": "GitHub",
+        "titulo-linkedin": "LinkedIn",
+        "alt-avatar": "Mila in 3D",
+        "navegador-abrir-github": "Open on GitHub",
+        "navegador-abrir-linkedin": "View profile on LinkedIn",
+        "github-repos": "Public repositories",
+        "github-proyectos": "Portfolio projects",
+        "github-publico": "Public",
+        "github-en-vivo": "Live from GitHub",
+        "github-cargando": "Loading from GitHub…",
+        "github-sin-conexion": "GitHub didn't respond right now. Portfolio projects are below.",
+        "github-sin-repos": "No public repositories yet.",
+        "github-actualizado": "Updated {{cuando}}",
+        "github-estrellas_one": "{{count}} star",
+        "github-estrellas_other": "{{count}} stars",
+        "github-seguidores_one": "follower",
+        "github-seguidores_other": "followers",
+        "github-siguiendo": "following",
+        "navegador-acerca": "About",
+        "navegador-aptitudes": "Skills",
+        "navegador-destacado": "Featured",
+        "navegador-nota": "Preview inside the portfolio. The full page opens in a new tab.",
+        "whatsapp-mensaje": "Hi Milagros, I saw your portfolio and I'd like to talk with you about a project."
+    },
+    "trayectoria": {
+        "experiencia": "Experience",
+        "educacion": "Education",
+        "certificaciones": "Licenses & certifications",
+        "idiomas": "Languages",
+        "aptitudes": "Skills: {{lista}}",
+        "por-proyectos": "Project-based",
+        "clientes_one": "Client: {{lista}}",
+        "clientes_other": "Clients: {{lista}}",
+        "anios_one": "{{count}} yr",
+        "anios_other": "{{count}} yrs",
+        "meses_one": "{{count}} mo",
+        "meses_other": "{{count}} mos",
+        "puesto": {
+            "interbank": {
+                "cargo": "Software Architect - Full-Stack Developer",
+                "resumen": "Designed and built Interbank's TDM platform from scratch, leading frontend, backend, architecture, security, DevOps and applied AI with a team of 5 developers."
+            },
+            "seidor": {
+                "cargo": "Senior Developer",
+                "resumen": "BanBif's new online banking: 30+ screens built from scratch for payments, transfers and cards, with Angular and microfrontends."
+            },
+            "sermaluc": {
+                "cargo": "Full-Stack Developer",
+                "resumen": "Modernized BCI's web platform for business clients across frontend and backend: microfrontends, bulk signing and 40+ components documented in Storybook."
+            },
+            "canvia": {
+                "cargo": "Full-Stack Analyst Programmer",
+                "resumen": "SUNAT's SOFIA virtual assistant and tax tracking system: 8 reactive Spring WebFlux microservices integrated with IBM Watson and an API Gateway."
+            },
+            "bbva": {
+                "cargo": "Developer Analyst",
+                "resumen": "Migrated 15+ monolithic services to microservices with zero downtime and modernized COBOL data into relational models on DB2."
+            },
+            "pisa-allianz": {
+                "cargo": "Full-Stack Developer",
+                "resumen": "Digital ecosystems built on microservices: the Electrolit Control Tower, an order manager, enterprise APIs and Jira Service Management apps."
+            },
+            "partner-tech": {
+                "cargo": "Web Application Developer",
+                "resumen": "Web solutions for public and private healthcare: a clinical system and an ERP with sales, HR, finance and logistics modules."
+            }
+        },
+        "estudio": {
+            "unmsm": {
+                "grado": "Bachelor's degree in Systems Engineering"
+            },
+            "cibertec": {
+                "grado": "Technical degree in Computing and IT",
+                "nota": "Top fifth of the class"
+            }
+        },
+        "certificado": {
+            "meta": "Front-End Developer",
+            "virginia": "Continuous Delivery & DevOps",
+            "austral": "Full Stack Web Development",
+            "docker": "Docker Essentials: A Developer Introduction",
+            "chatbots": "Build Your Own Chatbots",
+            "scrum": "Scrum Fundamentals Certified"
+        },
+        "idioma": {
+            "espanol": {
+                "nombre": "Spanish",
+                "nivel": "Native"
+            },
+            "ingles": {
+                "nombre": "English",
+                "nivel": "Intermediate"
+            }
+        }
+    },
+    "terminal": {
+        "bienvenida": "Hi, I'm Mila. Type help to see the commands.",
+        "ayuda": "help        shows this help\nwhoami      who I am\nls          lists the desktop\nprojects    opens my projects\nabout       opens about-me.md\ncontact     opens mail\ntheme       switches day and night\nlang en     changes the language (es, en)\ndate        time in Lima\nclear       clears the terminal\nexit        back to my corner",
+        "whoami": "Milagros Marquina: Software Architect & Full-Stack Engineer in Lima, Peru.",
+        "abriendo": "opening {{destino}}...",
+        "tema": "theme changed",
+        "idioma-uso": "usage: lang es | lang en",
+        "desconocido": "command not found: {{comando}}. Type help.",
+        "entrada": "Terminal command"
     },
     "projects-page": {
         "title": "Projects",

@@ -3,13 +3,211 @@
         "title": "Sobre mí",
         "description": "Software Architect y Full-Stack Engineer con más de 6 años diseñando y construyendo plataformas enterprise desde cero en banca, salud, telecomunicaciones y tecnología. Lidero decisiones de arquitectura de punta a punta —frontend, backend, cloud, seguridad e IA generativa— con foco en escalabilidad, mantenibilidad y experiencia de usuario. Bachiller en Ingeniería de Sistemas por la Universidad Nacional Mayor de San Marcos.",
         "my-skills": "Mis habilidades",
-        "see-projects": "Ver proyectos",
-        "download-cv": "Descargar CV"
+        "see-projects": "Ver proyectos"
     },
     "home-page": {
         "title": "Hola soy",
         "description": "Diseño y construyo plataformas enterprise de punta a punta: microfrontends con Angular y React, microservicios con Java y Node.js, arquitectura hexagonal y event-driven, e IA generativa aplicada con RAG y agentes.",
         "btn-see-more": "Ver más"
+    },
+    "escena": {
+        "menu": "Menú del portafolio",
+        "portafolio": "Portafolio",
+        "rol": "Software Architect & Full-Stack Engineer",
+        "texto": "Diseño y construyo plataformas enterprise de punta a punta, con IA generativa aplicada.",
+        "estado": "Mila está programando",
+        "pista": "Desplázate para acercarte, arrastra para girar y toca la laptop para entrar",
+        "volver": "Volver al rincón",
+        "etiqueta-proyectos": "Mis proyectos",
+        "etiqueta-sobre-mi": "Quién soy",
+        "etiqueta-contacto": "Escríbeme",
+        "etiqueta-tema": "Enciende o apaga la lámpara",
+        "etiqueta-personaje": "¡Hola! Soy Mila",
+        "etiqueta-perro-copito": "Copito · ¡salúdalo!",
+        "etiqueta-perro-milo": "Milo · ¡salúdalo!",
+        "etiqueta-perro-cerecita": "Cerecita · ¡salúdala!",
+        "pista-tactil": "Arrastra para girar y acercarte, toca la laptop para entrar",
+        "musica-encender": "Poner música",
+        "musica-apagar": "Quitar música",
+        "estado-musica": "Mila programa con música"
+    },
+    "bienvenida": {
+        "titulo": "Hola, soy Mila",
+        "cargando": "Cargando el rincón",
+        "paso-1": "Encendiendo la laptop...",
+        "paso-2": "Ordenando el escritorio...",
+        "paso-3": "Preparando el café...",
+        "paso-4": "Acomodando el puf...",
+        "paso-5": "Regando las plantas...",
+        "con-musica": "Con música",
+        "sin-musica": "Sin música",
+        "lista": "Todo listo. Pasa, estás en tu casa.",
+        "entrar": "Entrar",
+        "saludo": "Hola,",
+        "nombre": "soy Mila.",
+        "secuencia": "Secuencia de despegue",
+        "destino": "Destino: mi rincón"
+    },
+    "escritorio": {
+        "app-escritorio": "Escritorio",
+        "mascotas": "Mascotas del escritorio",
+        "acariciar-copito": "Acariciar a Copito",
+        "acariciar-milo": "Acariciar a Milo",
+        "acariciar-cerecita": "Acariciar a Cerecita",
+        "app-proyectos": "Proyectos",
+        "app-sobre-mi": "Sobre mí",
+        "app-correo": "Correo",
+        "app-terminal": "Terminal",
+        "titulo-proyectos": "Proyectos",
+        "titulo-sobre-mi": "Sobre mí",
+        "titulo-correo": "Mensaje nuevo",
+        "titulo-terminal": "mila — zsh — 80×24",
+        "minimizar": "Minimizar",
+        "maximizar": "Ampliar",
+        "cerrar": "Cerrar ventana",
+        "mostrar-aplicaciones": "Launchpad",
+        "menu-marca": "Menú de Mila",
+        "cerrar-menu": "Cerrar menú",
+        "acerca-de": "Acerca de Mila",
+        "menus": "Menús",
+        "idioma": "Idioma",
+        "tema-claro": "Modo claro",
+        "tema-oscuro": "Modo oscuro",
+        "inicio": "Inicio",
+        "iconos": "Iconos del escritorio",
+        "dock": "Dock",
+        "favoritos": "Favoritos",
+        "etiquetas": "Etiquetas",
+        "atras": "Atrás",
+        "adelante": "Adelante",
+        "vista": "Vista",
+        "vista-iconos": "Ver como iconos",
+        "vista-lista": "Ver como lista",
+        "columna-nombre": "Nombre",
+        "columna-tipo": "Tipo",
+        "columna-tecnologias": "Tecnologías",
+        "elementos": "{{n}} elementos",
+        "carpeta-todos": "Todos",
+        "carpeta-web": "Web",
+        "carpeta-movil": "Móvil",
+        "sitio-web": "Sitio web",
+        "mensaje-nuevo": "Mensaje nuevo",
+        "alt-saludando": "Mila en 3D, de pie y saludando",
+        "alt-senalando": "Mila en 3D señalando el formulario",
+        "habilidades-lenguajes": "Lenguajes",
+        "habilidades-frontend": "Frontend",
+        "habilidades-backend": "Backend",
+        "habilidades-datos-nube-ia": "Datos, nube e IA",
+        "correo-para": "Para:",
+        "correo-de": "De:",
+        "correo-respuesta": "Responder a:",
+        "app-github": "GitHub",
+        "app-linkedin": "LinkedIn",
+        "app-whatsapp": "WhatsApp",
+        "titulo-github": "GitHub",
+        "titulo-linkedin": "LinkedIn",
+        "alt-avatar": "Mila en 3D",
+        "navegador-abrir-github": "Abrir en GitHub",
+        "navegador-abrir-linkedin": "Ver perfil en LinkedIn",
+        "github-repos": "Repositorios públicos",
+        "github-proyectos": "Proyectos del portafolio",
+        "github-publico": "Público",
+        "github-en-vivo": "En vivo desde GitHub",
+        "github-cargando": "Consultando GitHub…",
+        "github-sin-conexion": "GitHub no respondió ahora mismo. Abajo están los proyectos del portafolio.",
+        "github-sin-repos": "Todavía no hay repositorios públicos.",
+        "github-actualizado": "Actualizado {{cuando}}",
+        "github-estrellas_one": "{{count}} estrella",
+        "github-estrellas_other": "{{count}} estrellas",
+        "github-seguidores_one": "seguidor",
+        "github-seguidores_other": "seguidores",
+        "github-siguiendo": "siguiendo",
+        "navegador-acerca": "Acerca de",
+        "navegador-aptitudes": "Aptitudes",
+        "navegador-destacado": "Destacado",
+        "navegador-nota": "Vista previa dentro del portafolio. La página completa se abre en una pestaña nueva.",
+        "whatsapp-mensaje": "Hola Milagros, vi tu portafolio y me gustaría conversar contigo sobre un proyecto."
+    },
+    "trayectoria": {
+        "experiencia": "Experiencia",
+        "educacion": "Educación",
+        "certificaciones": "Licencias y certificaciones",
+        "idiomas": "Idiomas",
+        "aptitudes": "Aptitudes: {{lista}}",
+        "por-proyectos": "Por proyectos",
+        "clientes_one": "Cliente: {{lista}}",
+        "clientes_other": "Clientes: {{lista}}",
+        "anios_one": "{{count}} año",
+        "anios_other": "{{count}} años",
+        "meses_one": "{{count}} mes",
+        "meses_other": "{{count}} meses",
+        "puesto": {
+            "interbank": {
+                "cargo": "Software Architect - Desarrollador Full-Stack",
+                "resumen": "Diseñé y construí desde cero la plataforma TDM de Interbank: lideré frontend, backend, arquitectura, seguridad, DevOps e IA aplicada, coordinando un equipo de 5 desarrolladores."
+            },
+            "seidor": {
+                "cargo": "Desarrollador Senior",
+                "resumen": "Nueva Banca por Internet de BanBif: más de 30 pantallas desde cero para pagos, transferencias y tarjetas, con Angular y microfrontends."
+            },
+            "sermaluc": {
+                "cargo": "Desarrollador Fullstack",
+                "resumen": "Modernización de la web para clientes empresariales de BCI en frontend y backend: microfrontends, firma masiva y más de 40 componentes documentados en Storybook."
+            },
+            "canvia": {
+                "cargo": "Analista Programador Full Stack",
+                "resumen": "Asistente virtual SOFIA y sistema de seguimiento tributario de SUNAT: 8 microservicios reactivos con Spring WebFlux integrados con IBM Watson y API Gateway."
+            },
+            "bbva": {
+                "cargo": "Analista Desarrollador",
+                "resumen": "Migración de más de 15 servicios monolíticos a microservicios sin downtime y modernización de datos COBOL hacia modelos relacionales en DB2."
+            },
+            "pisa-allianz": {
+                "cargo": "Desarrollador Fullstack",
+                "resumen": "Ecosistemas digitales con microservicios: Torre de Control de Electrolit, gestor de órdenes, APIs empresariales y aplicaciones para Jira Service Management."
+            },
+            "partner-tech": {
+                "cargo": "Desarrollador de Aplicaciones Web",
+                "resumen": "Soluciones web para salud pública y privada: un sistema clínico y un ERP con módulos de ventas, RRHH, finanzas y logística."
+            }
+        },
+        "estudio": {
+            "unmsm": {
+                "grado": "Bachiller en Ingeniería de Sistemas"
+            },
+            "cibertec": {
+                "grado": "Bachiller Técnico en Computación e Informática",
+                "nota": "Quinto superior"
+            }
+        },
+        "certificado": {
+            "meta": "Desarrollador front-end",
+            "virginia": "Entrega continua y DevOps",
+            "austral": "Full Stack Web Development",
+            "docker": "Docker Essentials: A Developer Introduction",
+            "chatbots": "Build Your Own Chatbots",
+            "scrum": "Scrum Fundamentals Certified"
+        },
+        "idioma": {
+            "espanol": {
+                "nombre": "Español",
+                "nivel": "Nativo"
+            },
+            "ingles": {
+                "nombre": "Inglés",
+                "nivel": "Intermedio"
+            }
+        }
+    },
+    "terminal": {
+        "bienvenida": "Hola, soy Mila. Escribe help para ver los comandos.",
+        "ayuda": "help        muestra esta ayuda\nwhoami      quién soy\nls          lista el escritorio\nproyectos   abre mis proyectos\nsobre-mi    abre sobre-mi.md\ncontacto    abre el correo\ntema        cambia entre día y noche\nidioma es   cambia el idioma (es, en)\nfecha       hora en Lima\nclear       limpia la terminal\nrincon      vuelve al rincón",
+        "whoami": "Milagros Marquina: Software Architect & Full-Stack Engineer en Lima, Perú.",
+        "abriendo": "abriendo {{destino}}...",
+        "tema": "tema cambiado",
+        "idioma-uso": "uso: idioma es | idioma en",
+        "desconocido": "comando no encontrado: {{comando}}. Escribe help.",
+        "entrada": "Comando de la terminal"
     },
     "projects-page": {
         "title": "Proyectos",
