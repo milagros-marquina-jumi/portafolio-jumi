@@ -211,3 +211,9 @@
     width: 25em;
     opacity: 0.4;
 }
+
+.img-hero .lienzo-cohete {
+    width: 25em !important;
+    height: 30em !important;
+    opacity: 0.8;
+}
