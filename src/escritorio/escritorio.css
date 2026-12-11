@@ -1747,23 +1747,6 @@ body:has(.escritorio) .mode-language {
   font-size: 15px;
 }
 
-.correo-enviar {
-  display: grid;
-  place-items: center;
-  width: 34px;
-  height: 30px;
-  border: none;
-  border-radius: 7px;
-  background-color: var(--acento);
-  color: var(--acento-texto) !important;
-  cursor: pointer;
-}
-
-.correo-enviar:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
-}
-
 .correo-campo {
   display: flex;
   align-items: center;
@@ -1786,6 +1769,28 @@ body:has(.escritorio) .mode-language {
   font: inherit;
 }
 
+.correo-campo:focus-within {
+  border-bottom-color: var(--acento);
+}
+
+.escritorio .correo-campo input:focus-visible,
+.escritorio .correo-cuerpo:focus-visible {
+  outline: none;
+}
+
+.correo-cuerpo:focus {
+  border-color: var(--acento);
+}
+
+.correo-campo input:-webkit-autofill,
+.correo-campo input:-webkit-autofill:hover,
+.correo-campo input:-webkit-autofill:focus {
+  -webkit-text-fill-color: var(--texto);
+  box-shadow: 0 0 0 1000px var(--ventana) inset;
+  caret-color: var(--texto);
+  transition: background-color 9999s ease-out;
+}
+
 .correo-cuerpo {
   flex: 1;
   min-height: 140px;
@@ -1800,8 +1805,11 @@ body:has(.escritorio) .mode-language {
   resize: vertical;
 }
 
+.correo .mensaje-error:empty {
+  display: none;
+}
+
 .correo .mensaje-error {
-  min-height: 1rem;
   margin: 2px 0 0;
   color: #e0533c !important;
   font-size: 11.5px;
@@ -1836,6 +1844,18 @@ body:has(.escritorio) .mode-language {
   object-fit: contain;
   filter: drop-shadow(0 10px 12px rgba(0, 0, 0, 0.2));
   animation: figura-flotar 3.6s ease-in-out infinite;
+}
+
+.correo-lateral > :first-child,
+.perfil-lateral > :first-child,
+.perfil-contenido > :first-child {
+  margin-top: auto;
+}
+
+.correo-lateral > :last-child,
+.perfil-lateral > :last-child,
+.perfil-contenido > :last-child {
+  margin-bottom: auto;
 }
 
 .correo-lateral h2 {

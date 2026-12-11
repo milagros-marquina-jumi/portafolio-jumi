@@ -145,15 +145,6 @@ function AppCorreo() {
       <form className="correo-redactar" onSubmit={enviar} autoComplete="off" noValidate>
         <div className="correo-herramientas">
           <strong>{t("escritorio.mensaje-nuevo")}</strong>
-          <button
-            type="submit"
-            className="correo-enviar"
-            disabled={bloqueado}
-            aria-label={t("contact-page.btn-send")}
-            title={captchaResuelto ? t("contact-page.btn-send") : t("contact-page.captcha")}
-          >
-            <IconoEnviar tamano={17} />
-          </button>
         </div>
         <div className="correo-campo correo-para">
           <span>{t("escritorio.correo-para")}</span>
@@ -212,6 +203,7 @@ function AppCorreo() {
             disabled={bloqueado}
             title={captchaResuelto ? undefined : t("contact-page.captcha")}
           >
+            <IconoEnviar tamano={15} />
             {enviando ? t("contact-page.sending") : t("contact-page.btn-send")}
           </button>
         </div>

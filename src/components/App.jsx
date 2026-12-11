@@ -13,7 +13,7 @@ import IntroAnimada from "./IntroAnimada";
 import Layout from "./Layout";
 
 const StyledApp = styled.div``;
-const CLAVE_TEMA = "portafolio-tema";
+const CLAVE_TEMA = "portafolio-tema-elegido";
 const RUTAS_ESCRITORIO = [
   "/desktop",
   "/about-me",
@@ -34,7 +34,7 @@ function leerTemaGuardado() {
 function temaInicial() {
   const guardado = leerTemaGuardado();
   if (guardado === "dark" || guardado === "light") return guardado;
-  return window.matchMedia?.("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  return "light";
 }
 
 function guardarTema(tema) {
@@ -52,11 +52,14 @@ function App() {
 
   useEffect(() => {
     document.documentElement.dataset.tema = theme;
-    guardarTema(theme);
   }, [theme]);
 
   const toggleTheme = useCallback(() => {
-    setTheme((actual) => (actual === "dark" ? "light" : "dark"));
+    setTheme((actual) => {
+      const siguiente = actual === "dark" ? "light" : "dark";
+      guardarTema(siguiente);
+      return siguiente;
+    });
   }, []);
   const idioma = i18n.resolvedLanguage || i18n.language;
 

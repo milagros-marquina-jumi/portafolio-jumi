@@ -24,9 +24,9 @@ const CLAVE_MUSICA = "portafolio-musica";
 
 function leerMusicaGuardada() {
   try {
-    return window.localStorage.getItem(CLAVE_MUSICA) === "1";
+    return window.localStorage.getItem(CLAVE_MUSICA) !== "0";
   } catch {
-    return false;
+    return true;
   }
 }
 
@@ -39,18 +39,27 @@ function guardarMusica(activa) {
 }
 
 function useMusicaFondo() {
-  const [activa, setActiva] = useState(false);
+  const [activa, setActiva] = useState(leerMusicaGuardada);
+  const deseada = useRef(activa);
 
   const encender = useCallback(() => {
+    deseada.current = true;
     setActiva(true);
-    musica.iniciar().catch((error) => {
-      logger.warn("No se pudo iniciar la música", error);
-      setActiva(false);
-    });
+    musica
+      .iniciar()
+      .then(() => {
+        if (!deseada.current) musica.detener();
+      })
+      .catch((error) => {
+        logger.warn("No se pudo iniciar la música", error);
+        deseada.current = false;
+        setActiva(false);
+      });
   }, []);
 
   const alternar = useCallback(() => {
-    if (musica.sonando()) {
+    if (deseada.current) {
+      deseada.current = false;
       musica.detener();
       setActiva(false);
       guardarMusica(false);
@@ -67,7 +76,7 @@ function useMusicaFondo() {
       window.removeEventListener("keydown", arrancar);
     }
     function arrancar() {
-      if (!musica.sonando()) encender();
+      if (deseada.current && !musica.sonando()) encender();
       quitar();
     }
     window.addEventListener("pointerdown", arrancar);
