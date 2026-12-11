@@ -166,6 +166,17 @@ function CajaPerro({ huella, perro, paseo, alPasarSeccion }) {
   );
 }
 
+function recolocarSiNoSeVe({ cuerpo, navegador, paseo }, estado) {
+  if (navegador.visible(cuerpo.x, cuerpo.z)) return;
+  const punto =
+    navegador.destino({ destino: "libre" }, cuerpo) ??
+    navegador.destino({ destino: "lejos" }, cuerpo);
+  if (!punto) return;
+  paseo.recolocar(punto.x, punto.z);
+  estado.altura = null;
+  estado.aparicion = 0;
+}
+
 function Perro({ perro, accion, ancla, mundo, orden, noche, alPasarSeccion }) {
   const { rincon, suelo, referencia, perros, mila, lampara } = mundo;
   const datos = PERROS[perro];
@@ -220,6 +231,7 @@ function Perro({ perro, accion, ancla, mundo, orden, noche, alPasarSeccion }) {
     relojLuz: 0,
     ultimaLuz: null,
     altura: null,
+    camara: undefined,
   });
 
   useEffect(() => {
@@ -234,6 +246,11 @@ function Perro({ perro, accion, ancla, mundo, orden, noche, alPasarSeccion }) {
     const delta = Math.min(deltaReal, PASO_MAXIMO);
     const s = estado.current;
     const { cuerpo, navegador, paseo } = control;
+    if (s.camara !== referencia.camara) {
+      const cambio = s.camara !== undefined;
+      s.camara = referencia.camara;
+      if (cambio && suelo) recolocarSiNoSeVe(control, s);
+    }
     piezas.mezclador.update(delta);
     piezas.animador.actualizar();
     paseo.actualizar(delta);

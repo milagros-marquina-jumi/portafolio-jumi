@@ -4,6 +4,7 @@ const ALTURA_VISTA = 0.18;
 const MARGEN_X = 0.72;
 const MARGEN_ARRIBA = 0.45;
 const MARGEN_ABAJO = 0.7;
+const MARGEN_PIES = 0.55;
 const PASILLO_MILA = 0.5;
 const DISTANCIA_MINIMA_CAMARA = 0.9;
 const HOLGURA_EXTRA = 0.04;
@@ -97,7 +98,10 @@ export function crearNavegadorRincon({
     if (punto.distanceTo(camara.position) < DISTANCIA_MINIMA_CAMARA) return false;
     proyectado.copy(punto).project(camara);
     if (proyectado.z > 1 || Math.abs(proyectado.x) > MARGEN_X) return false;
-    return proyectado.y <= MARGEN_ARRIBA && proyectado.y >= -MARGEN_ABAJO;
+    if (proyectado.y > MARGEN_ARRIBA || proyectado.y < -MARGEN_ABAJO) return false;
+    punto.y = suelo.alturaEn(x, z);
+    proyectado.copy(punto).project(camara);
+    return proyectado.y >= -MARGEN_PIES;
   }
 
   function despejado(x, z) {
@@ -131,8 +135,8 @@ export function crearNavegadorRincon({
     for (let intento = 0; intento < INTENTOS && rayos < RAYOS_MAXIMOS; intento += 1) {
       const candidato = suelo.centro(libres[Math.floor(aleatorio() * libres.length)]);
       if (!filtro(candidato) || !separado(candidato)) continue;
-      reserva ??= candidato;
       if (!enCuadro(candidato.x, candidato.z)) continue;
+      reserva ??= candidato;
       rayos += 1;
       if (despejado(candidato.x, candidato.z)) return candidato;
     }

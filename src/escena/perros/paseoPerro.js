@@ -217,5 +217,11 @@ export function crearPaseo({
     if (s.fase === "pausa" || s.fase === "actividad") s.reloj = Math.min(s.reloj, segundos);
   }
 
-  return { estado: s, actualizar, reaccionar, adelantar };
+  function recolocar(x, z) {
+    cuerpo.x = x;
+    cuerpo.z = z;
+    terminar();
+  }
+
+  return { estado: s, actualizar, reaccionar, adelantar, recolocar };
 }
