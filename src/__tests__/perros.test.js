@@ -155,6 +155,15 @@ describe("desplazamiento de raíz de las transiciones", () => {
     expect(z).toBeCloseTo(0.09);
     expect(desplazamientoDeRaiz(transicion, bucle, "Otro")).toEqual({ x: 0, z: 0 });
   });
+
+  it("usa la pose de reposo si al bucle le quitaron la pista constante de la raíz", () => {
+    const transicion = { tracks: [{ name: "Rig.position", values: [0, 0, 0, 0, 0.04, 0.09] }] };
+    const bucleSinRaiz = { tracks: [] };
+    const { x, z } = desplazamientoDeRaiz(transicion, bucleSinRaiz, "Rig", [0, 0.04, 0]);
+    expect(x).toBeCloseTo(0);
+    expect(z).toBeCloseTo(0.09);
+    expect(desplazamientoDeRaiz(transicion, bucleSinRaiz, "Rig")).toEqual({ x: 0, z: 0 });
+  });
 });
 
 function animadorFalso() {

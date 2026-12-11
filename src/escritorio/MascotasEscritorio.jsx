@@ -8,6 +8,7 @@ import LimiteDeError from "../components/LimiteDeError";
 import { configurarCargador, EXPOSICION } from "../escena/modelosEscena";
 import { crearAnimador } from "../escena/perros/animadorPerro";
 import { PERROS } from "../escena/perros/datosPerros";
+import { corregirCanalesUV } from "../escena/perros/materialesPerro";
 import {
   crearNavegadorEscritorio,
   mismaZona,
@@ -46,7 +47,7 @@ const LUCES = {
 };
 
 function prepararCopia(original) {
-  const copia = clone(original);
+  const copia = corregirCanalesUV(clone(original));
   copia.traverse((objeto) => {
     if (!objeto.isMesh) return;
     objeto.material = objeto.material.clone();

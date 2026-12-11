@@ -9,23 +9,28 @@ function pistaDeRaiz(clip, nombreRaiz) {
   return clip?.tracks.find((pista) => pista.name === `${nombreRaiz}.position`) ?? null;
 }
 
-export function desplazamientoDeRaiz(clipTransicion, clipBucle, nombreRaiz) {
-  const fin = pistaDeRaiz(clipTransicion, nombreRaiz);
-  const inicio = pistaDeRaiz(clipBucle, nombreRaiz);
+export function desplazamientoDeRaiz(clipTransicion, clipBucle, nombreRaiz, reposo = null) {
+  const pistaFin = pistaDeRaiz(clipTransicion, nombreRaiz);
+  const pistaInicio = pistaDeRaiz(clipBucle, nombreRaiz);
+  if (!pistaFin && !pistaInicio) return { x: 0, z: 0 };
+  const n = pistaFin?.values.length ?? 0;
+  const fin = pistaFin ? pistaFin.values.slice(n - 3, n) : reposo;
+  const inicio = pistaInicio ? pistaInicio.values.slice(0, 3) : reposo;
   if (!fin || !inicio) return { x: 0, z: 0 };
-  const n = fin.values.length;
-  return { x: fin.values[n - 3] - inicio.values[0], z: fin.values[n - 1] - inicio.values[2] };
+  return { x: fin[0] - inicio[0], z: fin[2] - inicio[2] };
 }
 
 export function crearAnimador(mezclador, clips, nombreRaiz) {
   const porNombre = new Map(clips.map((clip) => [clip.name, clip]));
   const acciones = new Map();
   const desplazamientos = {};
+  const reposo = mezclador.getRoot()?.getObjectByName?.(nombreRaiz)?.position.toArray() ?? null;
   for (const [postura, { clip, bucle }] of Object.entries(TRANSICION_DE_POSTURA)) {
     desplazamientos[postura] = desplazamientoDeRaiz(
       porNombre.get(clip),
       porNombre.get(bucle),
-      nombreRaiz
+      nombreRaiz,
+      reposo
     );
   }
   const estado = {

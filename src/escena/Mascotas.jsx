@@ -16,6 +16,7 @@ import { posicionDeLampara } from "./horneadoRincon";
 import { configurarCargador } from "./modelosEscena";
 import { crearAnimador } from "./perros/animadorPerro";
 import { PERROS } from "./perros/datosPerros";
+import { corregirCanalesUV } from "./perros/materialesPerro";
 import { crearNavegadorQuieto, crearNavegadorRincon, triangulosDe } from "./perros/navegadorRincon";
 import { crearPaseo } from "./perros/paseoPerro";
 import { RUTAS_PERROS } from "./perros/rutasPerros";
@@ -45,6 +46,7 @@ function sinRayos() {
 }
 
 function prepararPerro(escena) {
+  corregirCanalesUV(escena);
   escena.traverse((objeto) => {
     if (!objeto.isMesh) return;
     objeto.castShadow = false;
